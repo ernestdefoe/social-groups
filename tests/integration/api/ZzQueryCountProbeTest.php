@@ -61,10 +61,13 @@ class ZzQueryCountProbeTest extends TestCase
         for ($i = 10; $i < 30; $i++) {
             $db->table('notifications')->insert(['user_id' => 5, 'from_user_id' => 20 + $i - 10, 'type' => 'socialGroupNewPost', 'subject_id' => $i, 'data' => json_encode(['postId' => $i, 'discussionId' => $i, 'groupId' => 1]), 'created_at' => $now, 'is_deleted' => 0]);
         }
-        $db->flushQueryLog(); $db->enableQueryLog();
-        $this->json('GET', '/api/users', 5, [], ['page' => ['limit' => 1]]); $one = array_column($db->getQueryLog(), 'query');
         $db->flushQueryLog();
-        $this->json('GET', '/api/users', 5, [], ['page' => ['limit' => 20]]); $twenty = array_column($db->getQueryLog(), 'query');
+        $db->enableQueryLog();
+        $this->json('GET', '/api/users', 5, [], ['page' => ['limit' => 1]]);
+        $one = array_column($db->getQueryLog(), 'query');
+        $db->flushQueryLog();
+        $this->json('GET', '/api/users', 5, [], ['page' => ['limit' => 20]]);
+        $twenty = array_column($db->getQueryLog(), 'query');
         $db->disableQueryLog();
         $out = [];
         $growth = [];
@@ -91,11 +94,14 @@ class ZzQueryCountProbeTest extends TestCase
                 $growth[] = [$name, $who, $counts[1], $counts[20]];
             }
         }
-        $db->flushQueryLog(); $db->enableQueryLog();
+        $db->flushQueryLog();
+        $db->enableQueryLog();
         $this->json('GET', '/api/notifications', 5, [], ['page' => ['limit' => 20]]);
         $shapes = array_count_values(array_map(fn ($q) => substr(preg_replace('/\(\?(, \?)*\)|\d+/', 'N', $q['query']), 0, 150), $db->getQueryLog()));
         arsort($shapes);
-        foreach (array_slice($shapes, 0, 12, true) as $sql => $n) { $out[] = sprintf('%4d  %s', $n, $sql); }
+        foreach (array_slice($shapes, 0, 12, true) as $sql => $n) {
+            $out[] = sprintf('%4d  %s', $n, $sql);
+        }
         $report = "\n".implode("\n", $out);
 
         // Twenty items cost what one does, give or take a fixed query or two
