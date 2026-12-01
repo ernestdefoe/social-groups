@@ -118,4 +118,8 @@ return [
     // Offer "people who buy it" in the group editor only when Kiosk can sell it.
     (new Extend\Settings())
         ->serializeToForum('socialGroupsKiosk', 'extensions_enabled', fn ($enabled) => in_array('ernestdefoe-kiosk', (array) json_decode((string) $enabled, true), true)),
+
+    // Listeners written for the old Ernestdefoe\SocialGroups\ spelling (before this release) still hear each event once.
+    (new \Flarum\Extend\Event())
+        ->listen(\ErnestDefoe\SocialGroups\Event\SocialGroupPostWasCreated::class, \ErnestDefoe\SocialGroups\Listener\OldEventNames::class),
 ];
