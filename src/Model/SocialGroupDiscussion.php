@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Model;
+namespace ErnestDefoe\SocialGroups\Model;
 
-use Ernestdefoe\SocialGroups\Support\PendingDiscussionPayload;
+use ErnestDefoe\SocialGroups\Support\PendingDiscussionPayload;
 use Flarum\Database\AbstractModel;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

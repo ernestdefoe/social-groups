@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Api\Concern;
+namespace ErnestDefoe\SocialGroups\Api\Concern;
 
 use Psr\Http\Message\ServerRequestInterface;
 

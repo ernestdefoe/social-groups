@@ -1,9 +1,9 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Service\Discussion;
+namespace ErnestDefoe\SocialGroups\Service\Discussion;
 
 use Carbon\Carbon;
-use Ernestdefoe\SocialGroups\Service\Poll\Polls;
+use ErnestDefoe\SocialGroups\Service\Poll\Polls;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
 

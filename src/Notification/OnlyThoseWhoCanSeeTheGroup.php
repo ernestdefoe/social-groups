@@ -1,9 +1,9 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Notification;
+namespace ErnestDefoe\SocialGroups\Notification;
 
-use Ernestdefoe\SocialGroups\Access\GroupAccess;
-use Ernestdefoe\SocialGroups\Model\SocialGroupMember;
+use ErnestDefoe\SocialGroups\Access\GroupAccess;
+use ErnestDefoe\SocialGroups\Model\SocialGroupMember;
 use Flarum\Notification\Blueprint\BlueprintInterface;
 use Flarum\User\User;
 

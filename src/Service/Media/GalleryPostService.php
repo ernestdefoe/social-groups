@@ -1,12 +1,12 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Service\Media;
+namespace ErnestDefoe\SocialGroups\Service\Media;
 
 use Carbon\Carbon;
-use Ernestdefoe\SocialGroups\Model\SocialGroup;
-use Ernestdefoe\SocialGroups\Model\SocialGroupDiscussion;
-use Ernestdefoe\SocialGroups\Model\SocialGroupPost;
-use Ernestdefoe\SocialGroups\Service\Post\PostWriter;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
+use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
+use ErnestDefoe\SocialGroups\Service\Post\PostWriter;
 use Flarum\User\User;
 
 class GalleryPostService

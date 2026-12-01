@@ -1,12 +1,12 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Service\Post;
+namespace ErnestDefoe\SocialGroups\Service\Post;
 
-use Ernestdefoe\SocialGroups\Event\SocialGroupPostWasCreated;
-use Ernestdefoe\SocialGroups\Model\SocialGroupDiscussion;
-use Ernestdefoe\SocialGroups\Model\SocialGroupPost;
-use Ernestdefoe\SocialGroups\Notification\SocialGroupNewPostBlueprint;
-use Ernestdefoe\SocialGroups\Notification\SocialGroupNewReplyBlueprint;
+use ErnestDefoe\SocialGroups\Event\SocialGroupPostWasCreated;
+use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
+use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
+use ErnestDefoe\SocialGroups\Notification\SocialGroupNewPostBlueprint;
+use ErnestDefoe\SocialGroups\Notification\SocialGroupNewReplyBlueprint;
 use Flarum\Notification\NotificationSyncer;
 use Flarum\User\User;
 use Illuminate\Contracts\Events\Dispatcher;

@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Service\LinkPreview;
+namespace ErnestDefoe\SocialGroups\Service\LinkPreview;
 
 /**
  * The SSRF guard. A host passes only if every address behind it is publicly

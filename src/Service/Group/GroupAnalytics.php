@@ -1,11 +1,11 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Service\Group;
+namespace ErnestDefoe\SocialGroups\Service\Group;
 
 use Carbon\Carbon;
-use Ernestdefoe\SocialGroups\Model\SocialGroup;
-use Ernestdefoe\SocialGroups\Model\SocialGroupPost;
-use Ernestdefoe\SocialGroups\Model\SocialGroupPostReaction;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
+use ErnestDefoe\SocialGroups\Model\SocialGroupPostReaction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 

@@ -1,10 +1,10 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Api\Controller;
+namespace ErnestDefoe\SocialGroups\Api\Controller;
 
-use Ernestdefoe\SocialGroups\Access\GroupAccess;
-use Ernestdefoe\SocialGroups\Model\SocialGroup;
-use Ernestdefoe\SocialGroups\Model\SocialGroupDiscussion;
+use ErnestDefoe\SocialGroups\Access\GroupAccess;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
 use Flarum\Formatter\Formatter;
 use Flarum\Foundation\Config;
 use Flarum\Settings\SettingsRepositoryInterface;

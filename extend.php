@@ -1,37 +1,37 @@
 <?php
 
-use Ernestdefoe\SocialGroups\Access\SocialGroupDiscussionPolicy;
-use Ernestdefoe\SocialGroups\Access\SocialGroupJoinRequestPolicy;
-use Ernestdefoe\SocialGroups\Access\SocialGroupMemberPolicy;
-use Ernestdefoe\SocialGroups\Access\SocialGroupPolicy;
-use Ernestdefoe\SocialGroups\Access\SocialGroupPostPolicy;
-use Ernestdefoe\SocialGroups\Api\Controller\DeleteGroupMediaController;
-use Ernestdefoe\SocialGroups\Api\Controller\FetchLinkPreviewController;
-use Ernestdefoe\SocialGroups\Api\Controller\GroupAnalyticsController;
-use Ernestdefoe\SocialGroups\Api\Controller\GroupRssFeedController;
-use Ernestdefoe\SocialGroups\Api\Controller\ListGroupMediaController;
-use Ernestdefoe\SocialGroups\Api\Controller\Post\TypingStatusController;
-use Ernestdefoe\SocialGroups\Api\Controller\StoreGroupMediaPostController;
-use Ernestdefoe\SocialGroups\Api\ForumMarkupFields;
-use Ernestdefoe\SocialGroups\Api\Resource\SocialGroupDiscussionResource;
-use Ernestdefoe\SocialGroups\Api\Resource\SocialGroupJoinRequestResource;
-use Ernestdefoe\SocialGroups\Api\Resource\SocialGroupMemberResource;
-use Ernestdefoe\SocialGroups\Api\Resource\SocialGroupPostResource;
-use Ernestdefoe\SocialGroups\Api\Resource\SocialGroupResource;
-use Ernestdefoe\SocialGroups\Api\Resource\UserResourceFields;
-use Ernestdefoe\SocialGroups\Api\ThrottleGroupWrites;
-use Ernestdefoe\SocialGroups\Event\SocialGroupPostWasCreated;
-use Ernestdefoe\SocialGroups\Listener\BroadcastGroupPost;
-use Ernestdefoe\SocialGroups\Model\SocialGroup;
-use Ernestdefoe\SocialGroups\Model\SocialGroupDiscussion;
-use Ernestdefoe\SocialGroups\Model\SocialGroupJoinRequest;
-use Ernestdefoe\SocialGroups\Model\SocialGroupMember;
-use Ernestdefoe\SocialGroups\Model\SocialGroupPost;
-use Ernestdefoe\SocialGroups\Notification\OnlyThoseWhoCanSeeTheGroup;
-use Ernestdefoe\SocialGroups\Notification\SocialGroupJoinRequestBlueprint;
-use Ernestdefoe\SocialGroups\Notification\SocialGroupNewPostBlueprint;
-use Ernestdefoe\SocialGroups\Notification\SocialGroupNewReplyBlueprint;
-use Ernestdefoe\SocialGroups\SocialGroupsServiceProvider;
+use ErnestDefoe\SocialGroups\Access\SocialGroupDiscussionPolicy;
+use ErnestDefoe\SocialGroups\Access\SocialGroupJoinRequestPolicy;
+use ErnestDefoe\SocialGroups\Access\SocialGroupMemberPolicy;
+use ErnestDefoe\SocialGroups\Access\SocialGroupPolicy;
+use ErnestDefoe\SocialGroups\Access\SocialGroupPostPolicy;
+use ErnestDefoe\SocialGroups\Api\Controller\DeleteGroupMediaController;
+use ErnestDefoe\SocialGroups\Api\Controller\FetchLinkPreviewController;
+use ErnestDefoe\SocialGroups\Api\Controller\GroupAnalyticsController;
+use ErnestDefoe\SocialGroups\Api\Controller\GroupRssFeedController;
+use ErnestDefoe\SocialGroups\Api\Controller\ListGroupMediaController;
+use ErnestDefoe\SocialGroups\Api\Controller\Post\TypingStatusController;
+use ErnestDefoe\SocialGroups\Api\Controller\StoreGroupMediaPostController;
+use ErnestDefoe\SocialGroups\Api\ForumMarkupFields;
+use ErnestDefoe\SocialGroups\Api\Resource\SocialGroupDiscussionResource;
+use ErnestDefoe\SocialGroups\Api\Resource\SocialGroupJoinRequestResource;
+use ErnestDefoe\SocialGroups\Api\Resource\SocialGroupMemberResource;
+use ErnestDefoe\SocialGroups\Api\Resource\SocialGroupPostResource;
+use ErnestDefoe\SocialGroups\Api\Resource\SocialGroupResource;
+use ErnestDefoe\SocialGroups\Api\Resource\UserResourceFields;
+use ErnestDefoe\SocialGroups\Api\ThrottleGroupWrites;
+use ErnestDefoe\SocialGroups\Event\SocialGroupPostWasCreated;
+use ErnestDefoe\SocialGroups\Listener\BroadcastGroupPost;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
+use ErnestDefoe\SocialGroups\Model\SocialGroupJoinRequest;
+use ErnestDefoe\SocialGroups\Model\SocialGroupMember;
+use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
+use ErnestDefoe\SocialGroups\Notification\OnlyThoseWhoCanSeeTheGroup;
+use ErnestDefoe\SocialGroups\Notification\SocialGroupJoinRequestBlueprint;
+use ErnestDefoe\SocialGroups\Notification\SocialGroupNewPostBlueprint;
+use ErnestDefoe\SocialGroups\Notification\SocialGroupNewReplyBlueprint;
+use ErnestDefoe\SocialGroups\SocialGroupsServiceProvider;
 use Flarum\Api\Resource\ForumResource;
 use Flarum\Api\Resource\UserResource;
 use Flarum\Extend;
@@ -112,7 +112,7 @@ return [
     // Sell groups through Kiosk; see Kiosk\GroupUnlock.
     (new Extend\Conditional())
         ->whenExtensionEnabled('ernestdefoe-kiosk', fn () => [
-            new \Ernestdefoe\Kiosk\Extend\UnlockType('social-group', \Ernestdefoe\SocialGroups\Kiosk\GroupUnlock::class),
+            new \ErnestDefoe\Kiosk\Extend\UnlockType('social-group', \ErnestDefoe\SocialGroups\Kiosk\GroupUnlock::class),
         ]),
 
     // Offer "people who buy it" in the group editor only when Kiosk can sell it.

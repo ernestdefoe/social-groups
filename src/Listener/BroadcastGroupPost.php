@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Listener;
+namespace ErnestDefoe\SocialGroups\Listener;
 
-use Ernestdefoe\SocialGroups\Event\SocialGroupPostWasCreated;
+use ErnestDefoe\SocialGroups\Event\SocialGroupPostWasCreated;
 use Illuminate\Contracts\Container\Container;
 use Psr\Log\LoggerInterface;
 

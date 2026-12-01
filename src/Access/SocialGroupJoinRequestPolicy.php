@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Access;
+namespace ErnestDefoe\SocialGroups\Access;
 
-use Ernestdefoe\SocialGroups\Model\SocialGroupJoinRequest;
+use ErnestDefoe\SocialGroups\Model\SocialGroupJoinRequest;
 use Flarum\User\Access\AbstractPolicy;
 use Flarum\User\User;
 

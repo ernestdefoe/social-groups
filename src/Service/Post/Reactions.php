@@ -1,9 +1,9 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Service\Post;
+namespace ErnestDefoe\SocialGroups\Service\Post;
 
-use Ernestdefoe\SocialGroups\Model\SocialGroupPost;
-use Ernestdefoe\SocialGroups\Model\SocialGroupPostReaction;
+use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
+use ErnestDefoe\SocialGroups\Model\SocialGroupPostReaction;
 use Flarum\User\User;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Tobyz\JsonApiServer\Exception\BadRequestException;

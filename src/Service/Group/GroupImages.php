@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Service\Group;
+namespace ErnestDefoe\SocialGroups\Service\Group;
 
-use Ernestdefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
 use Flarum\Foundation\ValidationException;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Illuminate\Contracts\Filesystem\Cloud;

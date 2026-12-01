@@ -1,11 +1,11 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Api\Resource;
+namespace ErnestDefoe\SocialGroups\Api\Resource;
 
-use Ernestdefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
-use Ernestdefoe\SocialGroups\Model\SocialGroup;
-use Ernestdefoe\SocialGroups\Model\SocialGroupUserPrimary;
-use Ernestdefoe\SocialGroups\Support\UserGroupBatch;
+use ErnestDefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroupUserPrimary;
+use ErnestDefoe\SocialGroups\Support\UserGroupBatch;
 use Flarum\Api\Context;
 use Flarum\Api\Resource\ForumResource;
 use Flarum\Api\Schema;

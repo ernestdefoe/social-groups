@@ -1,12 +1,12 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Api\Resource;
+namespace ErnestDefoe\SocialGroups\Api\Resource;
 
-use Ernestdefoe\SocialGroups\Access\GroupAccess;
-use Ernestdefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
-use Ernestdefoe\SocialGroups\Model\SocialGroup;
-use Ernestdefoe\SocialGroups\Service\Group\GroupImages;
-use Ernestdefoe\SocialGroups\Service\Group\Memberships;
+use ErnestDefoe\SocialGroups\Access\GroupAccess;
+use ErnestDefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Service\Group\GroupImages;
+use ErnestDefoe\SocialGroups\Service\Group\Memberships;
 use Flarum\Api\Context;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;
@@ -196,9 +196,9 @@ class SocialGroupResource extends AbstractDatabaseResource
             Schema\Boolean::make('ownedThroughKiosk')
                 ->get(fn (SocialGroup $group, Context $context) => $group->membership_type === 'paid'
                     && ! $context->getActor()->isGuest()
-                    && class_exists(\Ernestdefoe\Kiosk\Service\Access::class)
+                    && class_exists(\ErnestDefoe\Kiosk\Service\Access::class)
                     && resolve(\Flarum\Extension\ExtensionManager::class)->isEnabled('ernestdefoe-kiosk')
-                    && resolve(\Ernestdefoe\Kiosk\Service\Access::class)->has($context->getActor(), 'social-group', (int) $group->id)),
+                    && resolve(\ErnestDefoe\Kiosk\Service\Access::class)->has($context->getActor(), 'social-group', (int) $group->id)),
 
             Schema\Integer::make('memberCount')
                 ->property('member_count'),

@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Support;
+namespace ErnestDefoe\SocialGroups\Support;
 
 use Illuminate\Contracts\Filesystem\Factory as FilesystemFactory;
 

@@ -1,10 +1,10 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Access;
+namespace ErnestDefoe\SocialGroups\Access;
 
-use Ernestdefoe\SocialGroups\Model\SocialGroup;
-use Ernestdefoe\SocialGroups\Model\SocialGroupDiscussion;
-use Ernestdefoe\SocialGroups\Model\SocialGroupMember;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
+use ErnestDefoe\SocialGroups\Model\SocialGroupMember;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
 use WeakMap;

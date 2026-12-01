@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Support;
+namespace ErnestDefoe\SocialGroups\Support;
 
 /**
  * A link preview arrives from the composer, so every field is re-checked

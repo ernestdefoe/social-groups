@@ -1,9 +1,9 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Api\Controller;
+namespace ErnestDefoe\SocialGroups\Api\Controller;
 
-use Ernestdefoe\SocialGroups\Service\LinkPreview\OpenGraph;
-use Ernestdefoe\SocialGroups\Service\LinkPreview\PublicHost;
+use ErnestDefoe\SocialGroups\Service\LinkPreview\OpenGraph;
+use ErnestDefoe\SocialGroups\Service\LinkPreview\PublicHost;
 use Flarum\Http\RequestUtil;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\RequestException;

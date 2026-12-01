@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Api;
+namespace ErnestDefoe\SocialGroups\Api;
 
 use Flarum\Api\Schema;
 use Flarum\Extension\ExtensionManager;

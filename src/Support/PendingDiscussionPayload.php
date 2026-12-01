@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Support;
+namespace ErnestDefoe\SocialGroups\Support;
 
 /**
  * A new thread's first post and poll, carried from creating() to created().

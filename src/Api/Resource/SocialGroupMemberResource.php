@@ -1,11 +1,11 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Api\Resource;
+namespace ErnestDefoe\SocialGroups\Api\Resource;
 
 use Carbon\Carbon;
-use Ernestdefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
-use Ernestdefoe\SocialGroups\Model\SocialGroup;
-use Ernestdefoe\SocialGroups\Model\SocialGroupMember;
+use ErnestDefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroupMember;
 use Flarum\Api\Context;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;

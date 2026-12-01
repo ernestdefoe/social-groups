@@ -1,9 +1,9 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Event;
+namespace ErnestDefoe\SocialGroups\Event;
 
-use Ernestdefoe\SocialGroups\Model\SocialGroupDiscussion;
-use Ernestdefoe\SocialGroups\Model\SocialGroupPost;
+use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
+use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
 use Flarum\User\User;
 
 /**

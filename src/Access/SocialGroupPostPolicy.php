@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Access;
+namespace ErnestDefoe\SocialGroups\Access;
 
-use Ernestdefoe\SocialGroups\Model\SocialGroupPost;
+use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
 use Flarum\User\Access\AbstractPolicy;
 use Flarum\User\User;
 

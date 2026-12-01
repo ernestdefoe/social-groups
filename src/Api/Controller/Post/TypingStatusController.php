@@ -1,9 +1,9 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Api\Controller\Post;
+namespace ErnestDefoe\SocialGroups\Api\Controller\Post;
 
-use Ernestdefoe\SocialGroups\Access\GroupAccess;
-use Ernestdefoe\SocialGroups\Model\SocialGroupDiscussion;
+use ErnestDefoe\SocialGroups\Access\GroupAccess;
+use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
 use Flarum\Http\RequestUtil;
 use Illuminate\Contracts\Container\Container;
 use Laminas\Diactoros\Response\EmptyResponse;

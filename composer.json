@@ -19,17 +19,21 @@
         "ext-curl": "*",
         "flarum/core": "^2.0"
     },
+    "conflict": {
+        "ernestdefoe/kiosk": "<1.5.2"
+    },
     "suggest": {
         "fof/upload": "^2.0 — required for file/image attachments in group posts (the attach button in the post composer calls /api/fof/upload)"
     },
     "autoload": {
         "psr-4": {
-            "Ernestdefoe\\SocialGroups\\": "src/"
-        }
+            "ErnestDefoe\\SocialGroups\\": "src/"
+        },
+        "files": ["compat.php"]
     },
     "autoload-dev": {
         "psr-4": {
-            "Ernestdefoe\\SocialGroups\\Tests\\": "tests/"
+            "ErnestDefoe\\SocialGroups\\Tests\\": "tests/"
         }
     },
     "extra": {

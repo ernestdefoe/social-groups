@@ -1,12 +1,12 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Service\Discussion;
+namespace ErnestDefoe\SocialGroups\Service\Discussion;
 
 use Carbon\Carbon;
-use Ernestdefoe\SocialGroups\Access\GroupAccess;
-use Ernestdefoe\SocialGroups\Model\SocialGroup;
-use Ernestdefoe\SocialGroups\Model\SocialGroupDiscussion;
-use Ernestdefoe\SocialGroups\Model\SocialGroupPost;
+use ErnestDefoe\SocialGroups\Access\GroupAccess;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
+use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
 use Flarum\Api\Context;
 use Flarum\Formatter\Formatter;
 use Flarum\User\Exception\PermissionDeniedException;

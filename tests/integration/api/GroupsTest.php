@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Tests\integration\api;
+namespace ErnestDefoe\SocialGroups\Tests\integration\api;
 
-use Ernestdefoe\SocialGroups\Tests\integration\SeedsGroups;
+use ErnestDefoe\SocialGroups\Tests\integration\SeedsGroups;
 use Flarum\Group\Group;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;

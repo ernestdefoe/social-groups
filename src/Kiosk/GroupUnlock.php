@@ -1,12 +1,12 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Kiosk;
+namespace ErnestDefoe\SocialGroups\Kiosk;
 
 use Carbon\Carbon;
-use Ernestdefoe\Kiosk\Unlock\UnlockType;
-use Ernestdefoe\SocialGroups\Access\GroupAccess;
-use Ernestdefoe\SocialGroups\Model\SocialGroup;
-use Ernestdefoe\SocialGroups\Model\SocialGroupMember;
+use ErnestDefoe\Kiosk\Unlock\UnlockType;
+use ErnestDefoe\SocialGroups\Access\GroupAccess;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroupMember;
 use Flarum\Http\UrlGenerator;
 use Flarum\User\User;
 

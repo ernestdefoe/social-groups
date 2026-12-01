@@ -1,14 +1,14 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Api\Resource;
+namespace ErnestDefoe\SocialGroups\Api\Resource;
 
-use Ernestdefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
-use Ernestdefoe\SocialGroups\Model\SocialGroup;
-use Ernestdefoe\SocialGroups\Model\SocialGroupDiscussion;
-use Ernestdefoe\SocialGroups\Model\SocialGroupPost;
-use Ernestdefoe\SocialGroups\Service\Post\PostNotifier;
-use Ernestdefoe\SocialGroups\Service\Post\PostWriter;
-use Ernestdefoe\SocialGroups\Service\Post\Reactions;
+use ErnestDefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
+use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
+use ErnestDefoe\SocialGroups\Service\Post\PostNotifier;
+use ErnestDefoe\SocialGroups\Service\Post\PostWriter;
+use ErnestDefoe\SocialGroups\Service\Post\Reactions;
 use Flarum\Api\Context;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;

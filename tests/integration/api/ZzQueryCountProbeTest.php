@@ -1,9 +1,9 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Tests\integration\api;
+namespace ErnestDefoe\SocialGroups\Tests\integration\api;
 
 use Carbon\Carbon;
-use Ernestdefoe\SocialGroups\Tests\integration\SeedsGroups;
+use ErnestDefoe\SocialGroups\Tests\integration\SeedsGroups;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
 use PHPUnit\Framework\Attributes\Test;

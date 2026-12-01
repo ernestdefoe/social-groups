@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Support;
+namespace ErnestDefoe\SocialGroups\Support;
 
-use Ernestdefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
 use Flarum\User\User;
 use Illuminate\Support\Collection;
 use WeakMap;

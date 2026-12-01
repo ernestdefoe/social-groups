@@ -1,13 +1,13 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups;
+namespace ErnestDefoe\SocialGroups;
 
-use Ernestdefoe\SocialGroups\Access\GroupAccess;
-use Ernestdefoe\SocialGroups\Api\Controller\FetchLinkPreviewController;
-use Ernestdefoe\SocialGroups\Model\SocialGroupMember;
-use Ernestdefoe\SocialGroups\Model\SocialGroupUserPrimary;
-use Ernestdefoe\SocialGroups\Support\RelationBatch;
-use Ernestdefoe\SocialGroups\Support\UserGroupBatch;
+use ErnestDefoe\SocialGroups\Access\GroupAccess;
+use ErnestDefoe\SocialGroups\Api\Controller\FetchLinkPreviewController;
+use ErnestDefoe\SocialGroups\Model\SocialGroupMember;
+use ErnestDefoe\SocialGroups\Model\SocialGroupUserPrimary;
+use ErnestDefoe\SocialGroups\Support\RelationBatch;
+use ErnestDefoe\SocialGroups\Support\UserGroupBatch;
 use Flarum\Foundation\AbstractServiceProvider;
 use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;

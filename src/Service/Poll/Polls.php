@@ -1,11 +1,11 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Service\Poll;
+namespace ErnestDefoe\SocialGroups\Service\Poll;
 
-use Ernestdefoe\SocialGroups\Model\SgPoll;
-use Ernestdefoe\SocialGroups\Model\SgPollOption;
-use Ernestdefoe\SocialGroups\Model\SgPollVote;
-use Ernestdefoe\SocialGroups\Model\SocialGroupDiscussion;
+use ErnestDefoe\SocialGroups\Model\SgPoll;
+use ErnestDefoe\SocialGroups\Model\SgPollOption;
+use ErnestDefoe\SocialGroups\Model\SgPollVote;
+use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
 use Flarum\Foundation\ValidationException;
 use Flarum\User\User;
 use Symfony\Contracts\Translation\TranslatorInterface;

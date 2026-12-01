@@ -1,11 +1,11 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Api\Resource;
+namespace ErnestDefoe\SocialGroups\Api\Resource;
 
-use Ernestdefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
-use Ernestdefoe\SocialGroups\Model\SocialGroup;
-use Ernestdefoe\SocialGroups\Model\SocialGroupJoinRequest;
-use Ernestdefoe\SocialGroups\Service\Group\Memberships;
+use ErnestDefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroupJoinRequest;
+use ErnestDefoe\SocialGroups\Service\Group\Memberships;
 use Flarum\Api\Context;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;

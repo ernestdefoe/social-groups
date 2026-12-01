@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Notification;
+namespace ErnestDefoe\SocialGroups\Notification;
 
-use Ernestdefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
 
 /**
  * A notification about something inside a group, sent only to those who can

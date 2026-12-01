@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Model;
+namespace ErnestDefoe\SocialGroups\Model;
 
 use Flarum\Database\AbstractModel;
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Service\LinkPreview;
+namespace ErnestDefoe\SocialGroups\Service\LinkPreview;
 
 /**
  * Reads a page's Open Graph card: title, description, image, site name.

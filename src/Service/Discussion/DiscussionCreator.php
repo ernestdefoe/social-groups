@@ -1,15 +1,15 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Service\Discussion;
+namespace ErnestDefoe\SocialGroups\Service\Discussion;
 
 use Carbon\Carbon;
-use Ernestdefoe\SocialGroups\Access\GroupAccess;
-use Ernestdefoe\SocialGroups\Model\SocialGroup;
-use Ernestdefoe\SocialGroups\Model\SocialGroupDiscussion;
-use Ernestdefoe\SocialGroups\Model\SocialGroupPost;
-use Ernestdefoe\SocialGroups\Service\Poll\Polls;
-use Ernestdefoe\SocialGroups\Support\LinkPreviewSanitizer;
-use Ernestdefoe\SocialGroups\Support\PendingDiscussionPayload;
+use ErnestDefoe\SocialGroups\Access\GroupAccess;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
+use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
+use ErnestDefoe\SocialGroups\Service\Poll\Polls;
+use ErnestDefoe\SocialGroups\Support\LinkPreviewSanitizer;
+use ErnestDefoe\SocialGroups\Support\PendingDiscussionPayload;
 use Flarum\Formatter\Formatter;
 use Flarum\User\Exception\PermissionDeniedException;
 use Flarum\User\User;

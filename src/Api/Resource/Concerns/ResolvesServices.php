@@ -1,10 +1,10 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Api\Resource\Concerns;
+namespace ErnestDefoe\SocialGroups\Api\Resource\Concerns;
 
-use Ernestdefoe\SocialGroups\Access\GroupAccess;
-use Ernestdefoe\SocialGroups\Support\GroupAssetUrl;
-use Ernestdefoe\SocialGroups\Support\RelationBatch;
+use ErnestDefoe\SocialGroups\Access\GroupAccess;
+use ErnestDefoe\SocialGroups\Support\GroupAssetUrl;
+use ErnestDefoe\SocialGroups\Support\RelationBatch;
 use Illuminate\Contracts\Container\Container;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;

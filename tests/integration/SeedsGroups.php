@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Tests\integration;
+namespace ErnestDefoe\SocialGroups\Tests\integration;
 
 use Carbon\Carbon;
 use Flarum\Group\Group;

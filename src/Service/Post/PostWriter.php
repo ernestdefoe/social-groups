@@ -1,14 +1,14 @@
 <?php
 
-namespace Ernestdefoe\SocialGroups\Service\Post;
+namespace ErnestDefoe\SocialGroups\Service\Post;
 
 use Carbon\Carbon;
-use Ernestdefoe\SocialGroups\Access\GroupAccess;
-use Ernestdefoe\SocialGroups\Model\SocialGroupDiscussion;
-use Ernestdefoe\SocialGroups\Model\SocialGroupPost;
-use Ernestdefoe\SocialGroups\Model\SocialGroupPostReaction;
-use Ernestdefoe\SocialGroups\Service\Discussion\DiscussionCreator;
-use Ernestdefoe\SocialGroups\Support\LinkPreviewSanitizer;
+use ErnestDefoe\SocialGroups\Access\GroupAccess;
+use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
+use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
+use ErnestDefoe\SocialGroups\Model\SocialGroupPostReaction;
+use ErnestDefoe\SocialGroups\Service\Discussion\DiscussionCreator;
+use ErnestDefoe\SocialGroups\Support\LinkPreviewSanitizer;
 use Flarum\Formatter\Formatter;
 use Flarum\User\Exception\PermissionDeniedException;
 use Flarum\User\User;
