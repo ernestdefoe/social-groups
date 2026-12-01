@@ -40,7 +40,11 @@
                 "name": "fa-solid fa-users",
                 "backgroundColor": "#4A90E2",
                 "color": "#fff"
-            }
+            },
+            "optional-dependencies": [
+                "fof/upload",
+                "ernestdefoe/kiosk"
+            ]
         }
     },
     "require-dev": {
