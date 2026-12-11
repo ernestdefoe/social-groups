@@ -7,15 +7,8 @@ import UserPage from 'flarum/forum/components/UserPage';
 import Link from 'flarum/common/components/Link';
 import LinkButton from 'flarum/common/components/LinkButton';
 import textContrastClass from 'flarum/common/helpers/textContrastClass';
-import SocialGroup from './forum/models/SocialGroup';
-import SocialGroupDiscussion from './forum/models/SocialGroupDiscussion';
-import SocialGroupPost from './forum/models/SocialGroupPost';
-import SocialGroupMember from './forum/models/SocialGroupMember';
-import SocialGroupJoinRequest from './forum/models/SocialGroupJoinRequest';
-import SocialGroupNewPostNotification from './forum/components/SocialGroupNewPostNotification';
-import SocialGroupNewReplyNotification from './forum/components/SocialGroupNewReplyNotification';
-import SocialGroupJoinRequestNotification from './forum/components/SocialGroupJoinRequestNotification';
 import UserGroupBadges from './forum/components/UserGroupBadges';
+import extend from './forum/extend';
 
 app.initializers.add(
   'ernestdefoe-social-groups',
@@ -25,17 +18,6 @@ app.initializers.add(
     // so the WebSocket layer enforces the same membership gate the HTTP layer
     // does.  No global public-channel handlers — events delivered there would
     // be visible to every connected client, including non-members.
-    app.store.models['social-groups'] = SocialGroup;
-    app.store.models['social-group-discussions'] = SocialGroupDiscussion;
-    app.store.models['social-group-posts'] = SocialGroupPost;
-    app.store.models['social-group-members'] = SocialGroupMember;
-    app.store.models['social-group-join-requests'] = SocialGroupJoinRequest;
-
-    // Notification components
-    app.notificationComponents.socialGroupNewPost = SocialGroupNewPostNotification;
-    app.notificationComponents.socialGroupNewReply = SocialGroupNewReplyNotification;
-    app.notificationComponents.socialGroupJoinRequest = SocialGroupJoinRequestNotification;
-
     // Settings-page notification grid rows (per-user toggles). String-path
     // extend: NotificationGrid ships in an async chunk, so a prototype extend
     // at init time would be a silent no-op.
@@ -70,36 +52,6 @@ app.initializers.add(
         }
       },
       view: () => (Picker ? m(Picker) : null),
-    };
-
-    // Routes. Each page is its own chunk, fetched when the route is visited,
-    // together with the shared page-styles chunk, so a visitor who never opens
-    // a group pays nothing for the group UI. The styles are injected before the
-    // page resolves, so it never renders unstyled.
-    const page = (load) => () =>
-      Promise.all([load(), import('./forum/pageStyles')]).then(([mod, styles]) => {
-        styles.default();
-        return mod;
-      });
-
-    app.routes['ernestdefoe-social-groups.index'] = {
-      path: '/groups',
-      component: page(() => import('./forum/components/GroupsPage')),
-    };
-
-    app.routes['ernestdefoe-social-groups.show'] = {
-      path: '/groups/:slug',
-      component: page(() => import('./forum/components/GroupPage')),
-    };
-
-    app.routes['ernestdefoe-social-groups.discussion'] = {
-      path: '/groups/:slug/d/:discussionId',
-      component: page(() => import('./forum/components/GroupDiscussionThread')),
-    };
-
-    app.routes['user.socialGroups'] = {
-      path: '/u/:username/groups',
-      component: page(() => import('./forum/components/GroupsUserPage')),
     };
 
     // Groups item in the profile sidebar (below Posts/Discussions).
@@ -198,3 +150,5 @@ app.initializers.add(
   },
   -10
 );
+
+export { extend };
