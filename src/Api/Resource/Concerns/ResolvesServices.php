@@ -3,6 +3,7 @@
 namespace ErnestDefoe\SocialGroups\Api\Resource\Concerns;
 
 use ErnestDefoe\SocialGroups\Access\GroupAccess;
+use ErnestDefoe\SocialGroups\Kiosk\KioskPurchases;
 use ErnestDefoe\SocialGroups\Support\GroupAssetUrl;
 use ErnestDefoe\SocialGroups\Support\RelationBatch;
 use Illuminate\Contracts\Container\Container;
@@ -31,6 +32,11 @@ trait ResolvesServices
     protected function assetUrl(): GroupAssetUrl
     {
         return $this->container->make(GroupAssetUrl::class);
+    }
+
+    protected function kioskPurchases(): KioskPurchases
+    {
+        return $this->container->make(KioskPurchases::class);
     }
 
     protected function translator(): TranslatorInterface

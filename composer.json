@@ -2,7 +2,12 @@
     "name": "ernestdefoe/social-groups",
     "description": "Social groups for Flarum 2 — members can create, join, and manage groups.",
     "type": "flarum-extension",
-    "keywords": ["flarum", "social", "groups", "community"],
+    "keywords": [
+        "flarum",
+        "social",
+        "groups",
+        "community"
+    ],
     "homepage": "https://github.com/ernestdefoe/social-groups",
     "license": "MIT",
     "authors": [
@@ -23,13 +28,16 @@
         "ernestdefoe/kiosk": "<1.5.2"
     },
     "suggest": {
-        "fof/upload": "^2.0 — required for file/image attachments in group posts (the attach button in the post composer calls /api/fof/upload)"
+        "fof/upload": "^2.0 — required for file/image attachments in group posts (the attach button in the post composer calls /api/fof/upload)",
+        "ernestdefoe/kiosk": "Sell membership of paid groups"
     },
     "autoload": {
         "psr-4": {
             "ErnestDefoe\\SocialGroups\\": "src/"
         },
-        "files": ["compat.php"]
+        "files": [
+            "compat.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {
@@ -47,7 +55,9 @@
             },
             "optional-dependencies": [
                 "fof/upload",
-                "ernestdefoe/kiosk"
+                "ernestdefoe/kiosk",
+                "flarum/markdown",
+                "flarum/bbcode"
             ]
         }
     },

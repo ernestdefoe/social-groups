@@ -4,6 +4,7 @@ namespace ErnestDefoe\SocialGroups\Service\Group;
 
 use Carbon\Carbon;
 use ErnestDefoe\SocialGroups\Access\GroupAccess;
+use ErnestDefoe\SocialGroups\Kiosk\KioskPurchases;
 use ErnestDefoe\SocialGroups\Model\SocialGroup;
 use ErnestDefoe\SocialGroups\Model\SocialGroupMember;
 use ErnestDefoe\SocialGroups\Notification\SocialGroupJoinRequestBlueprint;
@@ -25,6 +26,7 @@ class Memberships
         protected GroupAccess $access,
         protected NotificationSyncer $notifications,
         protected TranslatorInterface $translator,
+        protected KioskPurchases $kiosk,
     ) {
     }
 
@@ -132,11 +134,7 @@ class Memberships
     /** Whether Kiosk says this member holds the group now. Fails closed without Kiosk. */
     private function bought(User $actor, SocialGroup $group): bool
     {
-        if (! class_exists(\ErnestDefoe\Kiosk\Service\Access::class) || ! resolve(\Flarum\Extension\ExtensionManager::class)->isEnabled('ernestdefoe-kiosk')) {
-            return false;
-        }
-
-        return resolve(\ErnestDefoe\Kiosk\Service\Access::class)->has($actor, 'social-group', (int) $group->id);
+        return $this->kiosk->owns($actor, $group);
     }
 
     /**

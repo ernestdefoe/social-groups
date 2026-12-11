@@ -196,9 +196,7 @@ class SocialGroupResource extends AbstractDatabaseResource
             Schema\Boolean::make('ownedThroughKiosk')
                 ->get(fn (SocialGroup $group, Context $context) => $group->membership_type === 'paid'
                     && ! $context->getActor()->isGuest()
-                    && class_exists(\ErnestDefoe\Kiosk\Service\Access::class)
-                    && resolve(\Flarum\Extension\ExtensionManager::class)->isEnabled('ernestdefoe-kiosk')
-                    && resolve(\ErnestDefoe\Kiosk\Service\Access::class)->has($context->getActor(), 'social-group', (int) $group->id)),
+                    && $this->kioskPurchases()->owns($context->getActor(), $group)),
 
             Schema\Integer::make('memberCount')
                 ->property('member_count'),
