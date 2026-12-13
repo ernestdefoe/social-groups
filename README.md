@@ -72,11 +72,11 @@ See the [flarum/realtime Integration](#flarumrealtime-integration) section below
 
 ```bash
 composer require ernestdefoe/social-groups
-php flarum migrate
+php flarum extension:enable ernestdefoe-social-groups
 php flarum cache:clear
 ```
 
-Then go to **Admin → Extensions** and enable **Social Groups**.
+Enabling runs its migrations; you can also enable **Social Groups** in **Admin → Extensions** instead of with the command.
 
 > **After every update**, run the migrate and cache-clear commands to apply any new database migrations:
 > ```bash
@@ -93,7 +93,11 @@ Navigate to **Admin → Extensions → Social Groups**:
 
 | Setting | Options | Default |
 |---|---|---|
-| **Who can create groups** | `member` — any registered user; `admin` — forum administrators only | `member` |
+| **Maximum group image/banner size (bytes)** | Upload size limit for group avatars and banners; blank or 0 uses the default | 5242880 (5 MB) |
+
+### Who can create groups
+
+Creating groups is a permission, not a setting: **Create social groups** on the **Admin → Permissions** page. Installing the extension gives it to **Members**, so any registered user can create a group; take it away from Members and give it to another group to limit who can.
 
 ### Group privacy
 
