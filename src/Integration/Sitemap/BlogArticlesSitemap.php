@@ -29,10 +29,15 @@ class BlogArticlesSitemap extends Resource
         return $this->generateRouteUrl('ernestdefoe-social-groups.article', ['slug' => (string) $model->group?->slug, 'article' => $model->slug]);
     }
 
-    /** @param SocialGroupArticle $model */
-    public function lastModifiedAt($model): ?Carbon
+    /**
+     * Carbon, never null: fof/sitemap 3.1 declares this non-nullable (3.2
+     * allows null), and a wider return type fatals every request there.
+     *
+     * @param SocialGroupArticle $model
+     */
+    public function lastModifiedAt($model): Carbon
     {
-        return $model->updated_at;
+        return $model->updated_at ?? $model->published_at ?? Carbon::now();
     }
 
     public function priority(): float
