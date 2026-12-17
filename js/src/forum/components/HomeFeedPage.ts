@@ -16,7 +16,7 @@ const t = (key: string) => app.translator.trans(`ernestdefoe-social-groups.forum
 type FeedDocument = { data: unknown[]; meta?: { nextCursor?: string | null } };
 
 /**
- * The opt-in Home feed (/feed): forum discussions and the group posts the
+ * The opt-in Home feed (/home-feed): forum discussions and the group posts the
  * visitor can see, newest activity first, in the index page's layout. The
  * server merges both lists; this page only appends pages.
  */

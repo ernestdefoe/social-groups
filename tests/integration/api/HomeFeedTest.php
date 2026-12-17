@@ -5,6 +5,7 @@ namespace ErnestDefoe\SocialGroups\Tests\integration\api;
 use Carbon\Carbon;
 use ErnestDefoe\SocialGroups\Tests\integration\SeedsGroups;
 use Flarum\Discussion\Discussion;
+use Flarum\Extend;
 use Flarum\Group\Group;
 use Flarum\Post\Post;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
@@ -168,6 +169,20 @@ class HomeFeedTest extends TestCase
             $tied,
             'Within a second: group threads, then discussions, each by id'
         );
+    }
+
+    /**
+     * 2.11.0 served the page at /feed, which Estuary already owns: FastRoute
+     * refused the second route and the whole forum answered 500. The page
+     * now lives at /home-feed, beside another extension's /feed.
+     */
+    #[Test]
+    public function the_page_lives_beside_another_extensions_feed()
+    {
+        $this->extend((new Extend\Frontend('forum'))->route('/feed', 'another-extension.feed'));
+
+        $this->assertSame(200, $this->send($this->request('GET', '/home-feed'))->getStatusCode());
+        $this->assertSame(200, $this->send($this->request('GET', '/feed'))->getStatusCode());
     }
 
     #[Test]

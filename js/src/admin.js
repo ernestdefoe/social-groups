@@ -10,6 +10,6 @@ export { extend };
 // The Home feed can be the forum's home page (Admin → Basics → Home page).
 app.initializers.add('ernestdefoe-social-groups', () => {
   flarumExtend(BasicsPage, 'homePageItems', (items) => {
-    items.add('sgHomeFeed', { path: '/feed', label: app.translator.trans('ernestdefoe-social-groups.admin.home_page_option') });
+    items.add('sgHomeFeed', { path: '/home-feed', label: app.translator.trans('ernestdefoe-social-groups.admin.home_page_option') });
   });
 });

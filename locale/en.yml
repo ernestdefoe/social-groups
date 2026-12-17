@@ -313,7 +313,7 @@ ernestdefoe-social-groups:
       max_image_bytes_label: Maximum group image/banner size (bytes)
       max_image_bytes_help: Upload size limit for group avatars and banners, in bytes. Leave blank or 0 to use the default of 5242880 (5 MB).
       home_feed_label: Home feed with group posts
-      home_feed_help: Adds a Home page at /feed that lists forum discussions and group posts together, newest activity first. Visitors see posts from public groups and from private groups they belong to. To make it the forum's front page, pick it under Basics → Home page.
+      home_feed_help: Adds a Home page at /home-feed that lists forum discussions and group posts together, newest activity first. Visitors see posts from public groups and from private groups they belong to. To make it the forum's front page, pick it under Basics → Home page.
       global_search_label: Include groups in the forum search
       global_search_help: Adds a Groups tab to the search, with group names and the titles and posts of group threads. People only find groups they can see; a private group's content never shows to non-members.
     home_page_option: Home feed (Social Groups)

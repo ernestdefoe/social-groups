@@ -49,7 +49,7 @@ export default [
     )
     .add(
       'ernestdefoe-social-groups.home',
-      '/feed',
+      '/home-feed',
       page(() => import('./components/HomeFeedPage'))
     )
     .add(

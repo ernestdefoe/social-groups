@@ -54,7 +54,7 @@ return [
         ->route('/groups', 'ernestdefoe-social-groups.index', GroupPageContent::class)
         ->route('/groups/{slug}', 'ernestdefoe-social-groups.show', GroupPageContent::class)
         ->route('/groups/{slug}/d/{discussionId}', 'ernestdefoe-social-groups.discussion', GroupPageContent::class)
-        ->route('/feed', 'ernestdefoe-social-groups.home')
+        ->route('/home-feed', 'ernestdefoe-social-groups.home')
         ->content(function (Document $document, ServerRequestInterface $request) {
             $document->payload['canCreateSocialGroup'] = RequestUtil::getActor($request)->can('ernestdefoe-social-groups.create');
         }),

@@ -58,7 +58,7 @@ A full-featured social groups extension for Flarum 2. Members can create public 
 - **Search-engine friendly group pages** — each group and group post has its own title, meta description, Open Graph/Twitter tags and canonical link, plus a plain-HTML version of the group's name, description and latest post links for crawlers. Private groups show non-members a generic page marked `noindex`, with nothing about the group in it. With `fof/seo` or `ernestdefoe/seo` installed, the group pages describe themselves through it.
 
 ### Home feed (admin setting, off by default)
-- A **Home** page at `/feed` lists forum discussions and group posts together, newest activity first, in the forum's own discussion-list style. Each group post carries a pill with its group's name and colour.
+- A **Home** page at `/home-feed` lists forum discussions and group posts together, newest activity first, in the forum's own discussion-list style. Each group post carries a pill with its group's name and colour.
 - Visitors see posts from public groups and from the private groups they belong to; forum discussions follow core's own rules (tags, hidden tags, private discussions). Group posts have no unread state.
 - Pick it as the forum's front page under **Admin → Basics → Home page → Home feed (Social Groups)**.
 - One page costs a fixed number of queries however long it is. `GET /api/sg-home-feed` is a custom route rather than a resource listing because one page holds two resource types; it fetches each half through its own API listing, so neither side's visibility rules are bypassed.
@@ -104,7 +104,7 @@ Navigate to **Admin → Extensions → Social Groups**:
 
 | Setting | Options | Default |
 |---|---|---|
-| **Home feed with group posts** | Adds the Home page at `/feed` (forum discussions + group posts the visitor can see) | Off |
+| **Home feed with group posts** | Adds the Home page at `/home-feed` (forum discussions + group posts the visitor can see) | Off |
 | **Include groups in the forum search** | Adds a Groups tab to the forum search (groups and group posts the visitor can see) | Off |
 | **Maximum group image/banner size (bytes)** | Upload size limit for group avatars and banners; blank or 0 uses the default | 5242880 (5 MB) |
 
