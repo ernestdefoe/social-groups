@@ -19,6 +19,7 @@ use ErnestDefoe\SocialGroups\Notification\SocialGroupNewArticleBlueprint;
 use ErnestDefoe\SocialGroups\Notification\SocialGroupNewPostBlueprint;
 use ErnestDefoe\SocialGroups\Notification\SocialGroupNewReplyBlueprint;
 use ErnestDefoe\SocialGroups\Service\Group\GroupImages;
+use ErnestDefoe\SocialGroups\Service\Group\GroupOwnership;
 use ErnestDefoe\SocialGroups\Service\Post\PostWriter;
 use Flarum\Notification\Notification;
 use Flarum\User\User;
@@ -42,6 +43,7 @@ class GroupContent
         protected ArticleWriter $articles,
         protected PostWriter $postWriter,
         protected GroupImages $images,
+        protected GroupOwnership $ownership,
     ) {
     }
 
@@ -157,9 +159,7 @@ class GroupContent
             if ((int) $group->user_id === $id) {
                 $heir = $members()->orderByRaw("CASE WHEN role = 'moderator' THEN 0 ELSE 1 END")->orderBy('joined_at')->orderBy('id')->first();
                 if ($heir !== null) {
-                    $heir->role = 'creator';
-                    $heir->save();
-                    $group->user_id = $heir->user_id;
+                    $this->ownership->transfer($group, $heir);
                 } elseif (! $this->threads()->where('group_id', $group->id)->exists()) {
                     $this->postWriter->deleteGroupContent((int) $group->id);
                     $group->delete();

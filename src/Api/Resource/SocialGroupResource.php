@@ -330,7 +330,8 @@ class SocialGroupResource extends AbstractDatabaseResource
 
             /** The directory cards' teaser: the two most recently active threads. */
             Schema\Arr::make('recentDiscussions')
-                ->get(fn (SocialGroup $group, Context $context) => $context->endpoint instanceof Endpoint\Index
+                /* Only on the groups list itself, which eager-loads them: a group in someone else's list (a notification's subject) would load its threads one by one. */
+                ->get(fn (SocialGroup $group, Context $context) => $context->listing(self::class)
                     ? $group->recentDiscussions->take(2)->map(fn ($d) => ['id' => (int) $d->id, 'title' => (string) $d->title])->values()->all()
                     : []),
 

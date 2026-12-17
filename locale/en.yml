@@ -364,12 +364,20 @@ ernestdefoe-social-groups:
       new_post: "posted in {discussionTitle}"
       new_reply: "replied to your comment in {discussionTitle}"
       join_request: "wants to join {groupName}"
+      owner: "You're now the owner of {groupName}"
 
     settings:
       notify_social_group_new_post_label: New posts in group discussions I participate in
       notify_social_group_new_reply_label: Replies to my group comments
       notify_social_group_join_request_label: Join requests for groups I manage
       notify_social_group_new_article_label: New articles on blogs I follow
+      notify_social_group_owner_label: A group or blog passes to me
+
+  email:
+    owner:
+      subject: "You're now the owner of {name}"
+      body: "{name} has passed to you. As its owner you can edit it, choose its moderators and decide who joins."
+      button: "Open {name}"
 
   lib:
     gdpr:

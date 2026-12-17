@@ -38,6 +38,11 @@ app.initializers.add(
         icon: 'fa-solid fa-feather',
         label: app.translator.trans('ernestdefoe-social-groups.forum.settings.notify_social_group_new_article_label'),
       });
+      items.add('socialGroupOwner', {
+        name: 'socialGroupOwner',
+        icon: 'fa-solid fa-crown',
+        label: app.translator.trans('ernestdefoe-social-groups.forum.settings.notify_social_group_owner_label'),
+      });
       items.add('socialGroupJoinRequest', {
         name: 'socialGroupJoinRequest',
         icon: 'fa-solid fa-user-plus',

@@ -36,6 +36,7 @@ use ErnestDefoe\SocialGroups\Notification\SocialGroupJoinRequestBlueprint;
 use ErnestDefoe\SocialGroups\Notification\SocialGroupNewArticleBlueprint;
 use ErnestDefoe\SocialGroups\Notification\SocialGroupNewPostBlueprint;
 use ErnestDefoe\SocialGroups\Notification\SocialGroupNewReplyBlueprint;
+use ErnestDefoe\SocialGroups\Notification\SocialGroupOwnerBlueprint;
 use ErnestDefoe\SocialGroups\Seo\ErnestdefoeSeoGroupPage;
 use ErnestDefoe\SocialGroups\Seo\FofSeoGroupPage;
 use ErnestDefoe\SocialGroups\Seo\GroupPageContent;
@@ -131,11 +132,15 @@ return [
         ->modelPolicy(SocialGroupMember::class, SocialGroupMemberPolicy::class)
         ->modelPolicy(SocialGroupJoinRequest::class, SocialGroupJoinRequestPolicy::class),
 
+    (new Extend\View())
+        ->namespace('ernestdefoe-social-groups', __DIR__.'/views'),
+
     (new Extend\Notification())
         ->type(SocialGroupNewPostBlueprint::class, ['alert'])
         ->type(SocialGroupNewReplyBlueprint::class, ['alert'])
         ->type(SocialGroupJoinRequestBlueprint::class, ['alert'])
         ->type(SocialGroupNewArticleBlueprint::class, ['alert'])
+        ->type(SocialGroupOwnerBlueprint::class, ['alert', 'email'])
         ->beforeSending(OnlyThoseWhoCanSeeTheGroup::class),
 
     (new Extend\ServiceProvider())

@@ -163,7 +163,7 @@ class GdprTest extends TestCase
         $this->assertSame(0, $this->rows('social_group_post_reactions', ['post_id' => 1]));
         $this->assertSame(1, $this->rows('sg_poll_votes'), 'Only 5\'s vote is left');
         $this->assertSame(1, $this->rows('sg_polls'), 'The poll stays in the thread that stays');
-        $this->assertSame([2, 3], $this->database()->table('notifications')->orderBy('id')->pluck('id')->map(fn ($id) => (int) $id)->all(), 'Only notifications about posts that are left (3 is addressed to them: core removes it with the account)');
+        $this->assertSame([2, 3], $this->database()->table('notifications')->where('type', '!=', 'socialGroupOwner')->orderBy('id')->pluck('id')->map(fn ($id) => (int) $id)->all(), 'Only notifications about posts that are left (3 is addressed to them: core removes it with the account)');
         $this->assertSame(0, $this->rows('social_group_join_requests'));
         $this->assertSame(0, $this->rows('social_group_user_primary', ['user_id' => 2]));
         $this->assertSame(0, $this->rows('social_group_members', ['user_id' => 2]));

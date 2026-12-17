@@ -9,6 +9,7 @@ import SocialGroupNewPostNotification from './components/SocialGroupNewPostNotif
 import SocialGroupNewReplyNotification from './components/SocialGroupNewReplyNotification';
 import SocialGroupJoinRequestNotification from './components/SocialGroupJoinRequestNotification';
 import SocialGroupNewArticleNotification from './components/SocialGroupNewArticleNotification';
+import SocialGroupOwnerNotification from './components/SocialGroupOwnerNotification';
 
 // Each page is its own chunk, fetched when the route is visited, together with
 // the shared page-styles chunk, so a visitor who never opens a group pays
@@ -33,7 +34,8 @@ export default [
     .add('socialGroupNewPost', SocialGroupNewPostNotification)
     .add('socialGroupNewReply', SocialGroupNewReplyNotification)
     .add('socialGroupJoinRequest', SocialGroupJoinRequestNotification)
-    .add('socialGroupNewArticle', SocialGroupNewArticleNotification),
+    .add('socialGroupNewArticle', SocialGroupNewArticleNotification)
+    .add('socialGroupOwner', SocialGroupOwnerNotification),
 
   new Extend.Routes()
     .add(
