@@ -3,6 +3,7 @@
 namespace ErnestDefoe\SocialGroups\Tests\integration\api;
 
 use Carbon\Carbon;
+use ErnestDefoe\SocialGroups\Tests\integration\CommitsForFulltext;
 use ErnestDefoe\SocialGroups\Tests\integration\SeedsGroups;
 use Flarum\Group\Group;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
@@ -12,17 +13,13 @@ use PHPUnit\Framework\Attributes\Test;
 /**
  * The Groups tab of the forum search. It finds only what the searcher can
  * see, and nothing at all until an admin turns it on.
- *
- * 🚨 MySQL and MariaDB fulltext indexes see committed rows only, and the
- * harness wraps each test in a transaction, so there the seed is committed
- * and removed again in tearDown().
+ * On MySQL the seed is committed first (see CommitsForFulltext).
  */
 class GlobalSearchTest extends TestCase
 {
     use RetrievesAuthorizedUsers;
     use SeedsGroups;
-
-    private bool $committed = false;
+    use CommitsForFulltext;
 
     protected function setUp(): void
     {
@@ -33,30 +30,6 @@ class GlobalSearchTest extends TestCase
         $this->seedGroups();
     }
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-
-        if ($this->committed) {
-            $db = $this->database();
-            /* Only what seedGroups() and the tests insert: the admin, core's groups and permissions stay. */
-            foreach ([
-                'social_group_post_reactions' => ['post_id', '>', 0],
-                'social_group_posts' => ['id', '>', 0],
-                'social_group_discussions' => ['id', '>', 0],
-                'social_group_members' => ['id', '>', 0],
-                'social_groups' => ['id', '>', 0],
-                'group_user' => ['group_id', 5],
-                'group_permission' => ['group_id', 5],
-                'groups' => ['id', 5],
-                'users' => ['id', '>', 1],
-                'settings' => ['key', 'ernestdefoe-social-groups.global_search'],
-            ] as $table => $where) {
-                $db->table($table)->where(...$where)->delete();
-            }
-        }
-    }
-
     /** Seeds, then makes the rows visible to MATCH … AGAINST. */
     private function ready(?callable $more = null): void
     {
@@ -65,11 +38,7 @@ class GlobalSearchTest extends TestCase
             $more($this->database());
         }
 
-        if (in_array($this->database()->getDriverName(), ['mysql', 'mariadb'], true)) {
-            $this->database()->commit();
-            $this->database()->beginTransaction();
-            $this->committed = true;
-        }
+        $this->commitForFulltext();
     }
 
     /** @return array{groups: list<string>, threads: list<string>} */

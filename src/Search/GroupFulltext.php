@@ -3,6 +3,7 @@
 namespace ErnestDefoe\SocialGroups\Search;
 
 use Flarum\Settings\SettingsRepositoryInterface;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
 
 /**
@@ -91,6 +92,32 @@ class GroupFulltext
             default:
                 $this->like($base, $columns, $words, $boolean);
         }
+    }
+
+    /**
+     * Threads whose title or any post matches every word. No words, no
+     * threads.
+     *
+     * @param EloquentBuilder<\ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion> $threads
+     * @param list<string> $words
+     */
+    public function threads(EloquentBuilder $threads, array $words): void
+    {
+        if ($words === []) {
+            $threads->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $threads->where(function (EloquentBuilder $q) use ($words) {
+            $this->match($q->getQuery(), ['social_group_discussions.title'], $words);
+            $q->orWhereExists(function (Builder $posts) use ($words) {
+                $posts->selectRaw('1')
+                    ->from('social_group_posts')
+                    ->whereColumn('social_group_posts.discussion_id', 'social_group_discussions.id');
+                $this->match($posts, ['social_group_posts.content'], $words);
+            });
+        });
     }
 
     /**

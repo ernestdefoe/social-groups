@@ -3,6 +3,7 @@
 namespace ErnestDefoe\SocialGroups\Service\Discussion;
 
 use Carbon\Carbon;
+use ErnestDefoe\SocialGroups\Search\GroupFulltext;
 use ErnestDefoe\SocialGroups\Service\Poll\Polls;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,13 +14,14 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class FeedQuery
 {
-    public function __construct(protected Polls $polls)
+    public function __construct(protected Polls $polls, protected GroupFulltext $fulltext)
     {
     }
 
     /**
      * `searchTerm` and `sortBy`, not `q` and `sort`: JSON:API refuses
-     * all-lowercase names, and core's Index owns `sort`.
+     * all-lowercase names, and core's Index owns `sort`. The search is the
+     * forum search's word-prefix fulltext match, over titles and posts.
      *
      * @param array<string, mixed> $params
      */
@@ -30,12 +32,7 @@ class FeedQuery
 
         $term = trim((string) ($params['searchTerm'] ?? ''));
         if ($term !== '') {
-            $like = '%'.addcslashes($term, '%_\\').'%';
-            $op = $query->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
-            $query->where(fn (Builder $w) => $w->where('social_group_discussions.title', $op, $like)
-                ->orWhereExists(fn ($sub) => $sub->from('social_group_posts')
-                    ->whereColumn('social_group_posts.discussion_id', 'social_group_discussions.id')
-                    ->where('social_group_posts.content', $op, $like)));
+            $this->fulltext->threads($query, $this->fulltext->words($term));
         }
 
         $query->orderByDesc('social_group_discussions.is_pinned');

@@ -3,6 +3,7 @@
 namespace ErnestDefoe\SocialGroups\Tests\integration\api;
 
 use Carbon\Carbon;
+use ErnestDefoe\SocialGroups\Tests\integration\CommitsForFulltext;
 use ErnestDefoe\SocialGroups\Tests\integration\SeedsGroups;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
@@ -12,6 +13,7 @@ class ContentTest extends TestCase
 {
     use RetrievesAuthorizedUsers;
     use SeedsGroups;
+    use CommitsForFulltext;
 
     protected function setUp(): void
     {
@@ -58,6 +60,9 @@ class ContentTest extends TestCase
     #[Test]
     public function a_feed_can_be_searched_by_title_and_post()
     {
+        $this->app();
+        $this->commitForFulltext();
+
         [$status, $body] = $this->feed(1, null, ['searchTerm' => 'thanks']);
 
         $this->assertSame(200, $status, json_encode($body));

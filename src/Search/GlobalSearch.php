@@ -7,7 +7,6 @@ use ErnestDefoe\SocialGroups\Model\SocialGroup;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
  * The "Groups" tab of the forum's search: group names and descriptions, and
@@ -68,19 +67,11 @@ class GlobalSearch
 
         $visible = $this->access->scopeVisible(SocialGroup::query()->select('social_groups.id'), $actor);
 
+        $this->fulltext->threads($threads, $words);
         $threads
             ->whereIn('social_group_discussions.group_id', $visible->toBase())
             ->where(fn (Builder $q) => $q->whereNull('social_group_discussions.is_gallery')
                 ->orWhere('social_group_discussions.is_gallery', false))
-            ->where(function (Builder $q) use ($words) {
-                $this->fulltext->match($q->getQuery(), ['social_group_discussions.title'], $words);
-                $q->orWhereExists(function (QueryBuilder $posts) use ($words) {
-                    $posts->selectRaw('1')
-                        ->from('social_group_posts')
-                        ->whereColumn('social_group_posts.discussion_id', 'social_group_discussions.id');
-                    $this->fulltext->match($posts, ['social_group_posts.content'], $words);
-                });
-            })
             ->orderByDesc('social_group_discussions.last_posted_at');
     }
 }
