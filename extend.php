@@ -44,10 +44,10 @@ use Flarum\Api\Resource\ForumResource;
 use Flarum\Api\Resource\UserResource;
 use Flarum\Discussion\Search\DiscussionSearcher;
 use Flarum\Extend;
-use Illuminate\Console\Scheduling\Event as ScheduledEvent;
 use Flarum\Frontend\Document;
 use Flarum\Http\RequestUtil;
 use Flarum\Search\Database\DatabaseSearchDriver;
+use Illuminate\Console\Scheduling\Event as ScheduledEvent;
 use Psr\Http\Message\ServerRequestInterface;
 
 return [

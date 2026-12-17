@@ -2,9 +2,9 @@
 
 namespace ErnestDefoe\SocialGroups\Api\Resource;
 
+use Carbon\Carbon;
 use ErnestDefoe\SocialGroups\Access\GroupAccess;
 use ErnestDefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
-use Carbon\Carbon;
 use ErnestDefoe\SocialGroups\Blog\BlogSettings;
 use ErnestDefoe\SocialGroups\Model\SocialGroup;
 use ErnestDefoe\SocialGroups\Model\SocialGroupArticle;

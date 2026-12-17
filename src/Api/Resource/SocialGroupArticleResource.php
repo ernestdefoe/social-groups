@@ -28,7 +28,7 @@ use Tobyz\JsonApiServer\Context as BaseContext;
  * `drafts`, `scheduled`, `pending` and `unpublished` list everything of that
  * status for the blog's editors, and only one's own for anyone else.
  * `articleSlug` finds one by its address. (JSON:API refuses all-lowercase
- * parameter names, hence not `view` and `slug`.)
+ * parameter names, hence not `view` and `slug`.).
  *
  * 🚨 Articles that are not live are hidden from every thread and post query
  * by HidesUnpublishedArticles; this resource is the one place that reads

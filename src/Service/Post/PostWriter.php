@@ -4,8 +4,8 @@ namespace ErnestDefoe\SocialGroups\Service\Post;
 
 use Carbon\Carbon;
 use ErnestDefoe\SocialGroups\Access\GroupAccess;
-use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
 use ErnestDefoe\SocialGroups\Model\Scope\HidesUnpublishedArticles;
+use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
 use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
 use ErnestDefoe\SocialGroups\Model\SocialGroupPostReaction;
 use ErnestDefoe\SocialGroups\Service\Discussion\DiscussionCreator;
