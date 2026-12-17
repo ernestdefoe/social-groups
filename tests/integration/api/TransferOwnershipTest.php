@@ -133,4 +133,43 @@ class TransferOwnershipTest extends TestCase
         $this->assertSame([1, 20], [$n1, $n20]);
         $this->assertLessThanOrEqual($one + 2, $twenty, "$one queries for 1 member, $twenty for 20");
     }
+
+    #[Test]
+    public function the_new_owner_is_told_only_once_the_change_is_committed()
+    {
+        $this->app();
+        $db = $this->database();
+        /*
+         * The test harness runs after-commit callbacks inline. Use Laravel's
+         * real manager, as a forum does, counting the harness's own wrapping
+         * transaction (level 1) as the outermost.
+         */
+        $db->setTransactionManager(new class extends \Illuminate\Database\DatabaseTransactionsManager {
+            public function afterCommitCallbacksShouldBeExecuted($level)
+            {
+                return $level <= 1;
+            }
+        });
+        $ownership = $this->app()->getContainer()->make(\ErnestDefoe\SocialGroups\Service\Group\GroupOwnership::class);
+        $group = fn () => \ErnestDefoe\SocialGroups\Model\SocialGroup::query()->findOrFail(1);
+        $member = fn () => \ErnestDefoe\SocialGroups\Model\SocialGroupMember::query()->findOrFail(2);
+        $told = fn () => $db->table('notifications')->where('type', 'socialGroupOwner')->count();
+
+        try {
+            $db->transaction(function () use ($ownership, $group, $member) {
+                $ownership->transfer($group(), $member());
+                throw new \RuntimeException('rolled back');
+            });
+        } catch (\RuntimeException) {
+        }
+        $this->assertSame(2, $this->owner(1), 'Rolled back');
+        $this->assertSame(0, $told(), 'No alert for a change that never happened');
+
+        $db->transaction(function () use ($ownership, $group, $member, $told) {
+            $ownership->transfer($group(), $member());
+            $this->assertSame(0, $told(), 'Not before the commit');
+        });
+        $this->assertSame(5, $this->owner(1));
+        $this->assertSame(1, $told(), 'Once committed');
+    }
 }

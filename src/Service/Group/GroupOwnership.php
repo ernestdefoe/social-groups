@@ -38,9 +38,16 @@ class GroupOwnership
             $group->save();
         });
 
-        $user = User::query()->find($heir->user_id);
-        if ($user !== null) {
-            $this->notifications->sync(new SocialGroupOwnerBlueprint($group), [$user]);
-        }
+        /*
+         * Only once the change is committed (the outermost transaction: a
+         * GDPR erasure wraps this in its own), so a rollback never leaves a
+         * "you're now the owner" alert and a queued email never runs early.
+         */
+        $this->db->afterCommit(function () use ($group, $heir) {
+            $user = User::query()->find($heir->user_id);
+            if ($user !== null) {
+                $this->notifications->sync(new SocialGroupOwnerBlueprint($group), [$user]);
+            }
+        });
     }
 }
