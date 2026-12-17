@@ -2098,6 +2098,10 @@
   .GroupPage-sidebar {
     order: -1;
   }
+
+  .GroupPage--blog .GroupPage-sidebar {
+    order: 0;
+  }
 }
 
 @media (max-width: 860px) {
@@ -3639,7 +3643,7 @@ html:not(#x-hi) a.SGBlogNotice { color: var(--control-color); text-decoration: n
 .SGBlogFooter { margin-top: 20px; font-size: 13px; color: var(--muted-color); }
 html:not(#x-hi) .SGBlogFooter a { color: var(--muted-color); }
 
-.SGArticleGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(~"min(240px, 100%)", 1fr)); gap: 18px; }
+.SGArticleGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(~"min(240px, 100%)", 1fr)); gap: 18px; align-items: start; }
 .SGArticleCard { display: flex; flex-direction: column; min-width: 0; border-radius: @sg-radius; overflow: hidden; background: var(--body-bg); box-shadow: @sg-shadow; color: var(--text-color); }
 .SGArticleCard--lead { grid-column: ~"1 / -1"; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   .SGArticleCard-cover { aspect-ratio: auto; min-height: 240px; } .SGArticleCard-title { font-size: 24px; }

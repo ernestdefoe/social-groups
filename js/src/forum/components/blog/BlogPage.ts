@@ -30,11 +30,16 @@ export default class BlogPage extends (GroupPage as any) {
     super.load();
   }
 
-  groupLoaded() {
-    this.fetch(false);
+  /** On a phone the articles come before the sidebar (a group shows its sidebar first). */
+  rootClass() {
+    return 'GroupPage--blog';
   }
 
-  fetch(more: boolean) {
+  groupLoaded() {
+    this.loadArticles(false);
+  }
+
+  loadArticles(more: boolean) {
     const group = this.group;
     this.loadingMore = more;
     if (!more) this.articles = null;
@@ -81,7 +86,7 @@ export default class BlogPage extends (GroupPage as any) {
                     className: this.articleView === view ? 'is-active' : '',
                     onclick: () => {
                       this.articleView = view;
-                      this.fetch(false);
+                      this.loadArticles(false);
                     },
                   },
                   tb(`view_${view}`)
@@ -107,7 +112,7 @@ export default class BlogPage extends (GroupPage as any) {
               ),
             ]),
       this.hasMore
-        ? m('.SGBlogMore', m(Button, { className: 'Button', loading: this.loadingMore, onclick: () => this.fetch(true) }, tb('load_more')))
+        ? m('.SGBlogMore', m(Button, { className: 'Button', loading: this.loadingMore, onclick: () => this.loadArticles(true) }, tb('load_more')))
         : null,
       m('p.SGBlogFooter', [
         m('a', { href: `${blogUrl(group.slug())}/feed.rss` }, [m('i.fa-solid.fa-rss', { 'aria-hidden': 'true' }), ' ', tb('rss')]),

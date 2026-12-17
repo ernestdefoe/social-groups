@@ -48,6 +48,11 @@ export default class GroupPage extends Page {
       .finally(() => m.redraw());
   }
 
+  /** Extra classes on the page; BlogPage adds its own. */
+  rootClass() {
+    return '';
+  }
+
   /** Called once the group is loaded; BlogPage loads its articles here. */
   groupLoaded() {}
 
@@ -58,7 +63,7 @@ export default class GroupPage extends Page {
     const group = this.group;
     const approval = group.membershipType() === 'approval';
 
-    return m('.GroupPage', [
+    return m('.GroupPage', { className: this.rootClass() }, [
       m(GroupHero, { group, onEdit: () => app.modal.show(EditGroupModal, { group }) }),
       m('.GroupPage-body', [
         m('.GroupPage-main', this.main(group)),

@@ -24,7 +24,9 @@ export default class ArticleCard extends Component<{ article: SocialGroupArticle
     const author = a.author();
     const date = a.attribute<string>('publishedAt') || a.attribute<string>('publishAt') || a.attribute<string>('updatedAt');
 
-    return m('article.SGArticleCard', { className: this.attrs.lead ? 'SGArticleCard--lead' : '' }, [
+    const classes = [this.attrs.lead ? 'SGArticleCard--lead' : '', cover ? '' : 'SGArticleCard--noCover'].join(' ');
+
+    return m('article.SGArticleCard', { className: classes }, [
       m(
         Link,
         {
