@@ -4,6 +4,12 @@ import { Admin } from 'flarum/common/extenders';
 export default [
   new Admin()
     .setting(() => ({
+      setting: 'ernestdefoe-social-groups.global_search',
+      type: 'boolean',
+      label: app.translator.trans('ernestdefoe-social-groups.admin.settings.global_search_label'),
+      help: app.translator.trans('ernestdefoe-social-groups.admin.settings.global_search_help'),
+    }))
+    .setting(() => ({
       setting: 'ernestdefoe-social-groups.max_image_bytes',
       type: 'number',
       min: 0,

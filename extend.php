@@ -31,6 +31,9 @@ use ErnestDefoe\SocialGroups\Notification\OnlyThoseWhoCanSeeTheGroup;
 use ErnestDefoe\SocialGroups\Notification\SocialGroupJoinRequestBlueprint;
 use ErnestDefoe\SocialGroups\Notification\SocialGroupNewPostBlueprint;
 use ErnestDefoe\SocialGroups\Notification\SocialGroupNewReplyBlueprint;
+use ErnestDefoe\SocialGroups\Seo\ErnestdefoeSeoGroupPage;
+use ErnestDefoe\SocialGroups\Seo\FofSeoGroupPage;
+use ErnestDefoe\SocialGroups\Seo\GroupPageContent;
 use ErnestDefoe\SocialGroups\SocialGroupsServiceProvider;
 use Flarum\Api\Resource\ForumResource;
 use Flarum\Api\Resource\UserResource;
@@ -44,9 +47,9 @@ return [
         ->js(__DIR__.'/js/dist/forum.js')
         ->jsDirectory(__DIR__.'/js/dist/forum')
         ->css(__DIR__.'/less/forum.less')
-        ->route('/groups', 'ernestdefoe-social-groups.index')
-        ->route('/groups/{slug}', 'ernestdefoe-social-groups.show')
-        ->route('/groups/{slug}/d/{discussionId}', 'ernestdefoe-social-groups.discussion')
+        ->route('/groups', 'ernestdefoe-social-groups.index', GroupPageContent::class)
+        ->route('/groups/{slug}', 'ernestdefoe-social-groups.show', GroupPageContent::class)
+        ->route('/groups/{slug}/d/{discussionId}', 'ernestdefoe-social-groups.discussion', GroupPageContent::class)
         ->content(function (Document $document, ServerRequestInterface $request) {
             $document->payload['canCreateSocialGroup'] = RequestUtil::getActor($request)->can('ernestdefoe-social-groups.create');
         }),
@@ -114,6 +117,22 @@ return [
         ->whenExtensionEnabled('ernestdefoe-kiosk', fn () => [
             new \ErnestDefoe\Kiosk\Extend\UnlockType('social-group', \ErnestDefoe\SocialGroups\Kiosk\GroupUnlock::class),
         ]),
+
+    // fof/seo and ernestdefoe/seo write robots, Open Graph and schema.org on every page; the group pages describe themselves through them.
+    (new Extend\Conditional())
+        ->whenExtensionEnabled('fof-seo', fn () => [
+            (new \FoF\Seo\Extend\SEO())
+                ->addExtender('ernestdefoe_social_groups', FofSeoGroupPage::class),
+        ])
+        ->whenExtensionEnabled('ernestdefoe-seo', fn () => [
+            (new \Ernestdefoe\Seo\Extend\SEO())
+                ->addExtender('ernestdefoe_social_groups', ErnestdefoeSeoGroupPage::class),
+        ]),
+
+    // Groups in the forum's search: off until an admin turns it on.
+    (new Extend\Settings())
+        ->default('ernestdefoe-social-groups.global_search', false)
+        ->serializeToForum('socialGroupsGlobalSearch', 'ernestdefoe-social-groups.global_search', 'boolval'),
 
     // Offer "people who buy it" in the group editor only when Kiosk can sell it.
     (new Extend\Settings())

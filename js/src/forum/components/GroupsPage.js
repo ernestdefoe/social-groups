@@ -11,7 +11,7 @@ export default class GroupsPage extends Page {
     super.oninit(vnode);
     this.allGroups = null; // current result set from server
     this.loading = true;
-    this.searchValue = '';
+    this.searchValue = m.route.param('q') || '';
     this.error = null;
     this._searchTimer = null;
   }

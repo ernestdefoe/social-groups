@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property bool        $is_locked
  * @property bool        $is_pinned
  * @property bool        $is_gallery
+ * @property bool        $has_heading  the title was written by the author
  * @property int|null    $shared_from_discussion_id
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
@@ -49,6 +50,7 @@ class SocialGroupDiscussion extends AbstractModel
         'is_locked' => 'boolean',
         'is_pinned' => 'boolean',
         'is_gallery' => 'boolean',
+        'has_heading' => 'boolean',
         'last_posted_at' => 'datetime',
     ];
 

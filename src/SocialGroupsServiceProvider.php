@@ -6,6 +6,7 @@ use ErnestDefoe\SocialGroups\Access\GroupAccess;
 use ErnestDefoe\SocialGroups\Api\Controller\FetchLinkPreviewController;
 use ErnestDefoe\SocialGroups\Model\SocialGroupMember;
 use ErnestDefoe\SocialGroups\Model\SocialGroupUserPrimary;
+use ErnestDefoe\SocialGroups\Seo\GroupPageMeta;
 use ErnestDefoe\SocialGroups\Support\RelationBatch;
 use ErnestDefoe\SocialGroups\Support\UserGroupBatch;
 use Flarum\Foundation\AbstractServiceProvider;
@@ -21,6 +22,7 @@ class SocialGroupsServiceProvider extends AbstractServiceProvider
         $this->container->singleton(GroupAccess::class);
         $this->container->singleton(UserGroupBatch::class);
         $this->container->singleton(RelationBatch::class);
+        $this->container->singleton(GroupPageMeta::class);
 
         /**
          * The link-preview fetch gets its own client, scoped to that

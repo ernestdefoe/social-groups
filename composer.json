@@ -29,7 +29,9 @@
     },
     "suggest": {
         "fof/upload": "^2.0 — required for file/image attachments in group posts (the attach button in the post composer calls /api/fof/upload)",
-        "ernestdefoe/kiosk": "Sell membership of paid groups"
+        "ernestdefoe/kiosk": "Sell membership of paid groups",
+        "fof/seo": "Group pages describe themselves through its Open Graph, schema.org and breadcrumb tags",
+        "ernestdefoe/seo": "Group pages describe themselves through its Open Graph and schema.org tags"
     },
     "autoload": {
         "psr-4": {
@@ -57,13 +59,17 @@
                 "fof/upload",
                 "ernestdefoe/kiosk",
                 "flarum/markdown",
-                "flarum/bbcode"
+                "flarum/bbcode",
+                "fof/seo",
+                "ernestdefoe/seo"
             ]
         }
     },
     "require-dev": {
+        "ernestdefoe/seo": "^2.0",
         "flarum/phpstan": "^2.0",
-        "flarum/testing": "^2.0"
+        "flarum/testing": "^2.0",
+        "fof/seo": "^4.0@beta"
     },
     "scripts": {
         "test": [

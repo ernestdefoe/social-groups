@@ -34,7 +34,8 @@ class DiscussionCreator
 
     /**
      * Fills the new discussion from the request. A thread needs words or a
-     * poll; without a title it takes the first 80 characters of either.
+     * poll; without a title it takes the first 80 characters of either, kept
+     * for links and meta but not shown as a heading.
      *
      * @param array<string, mixed> $attributes
      */
@@ -58,7 +59,10 @@ class DiscussionCreator
             throw new BadRequestException($this->trans('post_content_too_long'));
         }
 
-        if (empty($discussion->title)) {
+        $discussion->title = trim((string) preg_replace('/\s+/u', ' ', (string) $discussion->title));
+        $discussion->has_heading = $discussion->title !== '';
+
+        if ($discussion->title === '') {
             $source = $content !== '' ? (string) preg_replace('/\s+/', ' ', $content) : $poll['question'];
             $discussion->title = mb_strlen($source) > 80 ? mb_substr($source, 0, 80).'…' : $source;
         }

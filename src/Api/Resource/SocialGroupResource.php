@@ -5,6 +5,7 @@ namespace ErnestDefoe\SocialGroups\Api\Resource;
 use ErnestDefoe\SocialGroups\Access\GroupAccess;
 use ErnestDefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
 use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Search\GlobalSearch;
 use ErnestDefoe\SocialGroups\Service\Group\GroupImages;
 use ErnestDefoe\SocialGroups\Service\Group\Memberships;
 use Flarum\Api\Context;
@@ -82,7 +83,12 @@ class SocialGroupResource extends AbstractDatabaseResource
          * `searchTerm`, not `filter[q]` or `q`: core's filters() is final and
          * throws, and JSON:API refuses all-lowercase parameter names.
          */
-        $term = trim((string) ($context->request->getQueryParams()['searchTerm'] ?? ''));
+        $params = $context->request->getQueryParams();
+        if (isset($params[GlobalSearch::PARAM])) {
+            $this->container->make(GlobalSearch::class)->groups($query, (string) $params[GlobalSearch::PARAM]);
+        }
+
+        $term = trim((string) ($params['searchTerm'] ?? ''));
         if ($term !== '') {
             $like = '%'.addcslashes($term, '%_\\').'%';
             $op = $query->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';

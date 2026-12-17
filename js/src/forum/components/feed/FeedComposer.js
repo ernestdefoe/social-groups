@@ -29,6 +29,7 @@ export default class FeedComposer extends Component {
   reset() {
     revokeAll(this.uploads || []);
     this.text = '';
+    this.heading = '';
     this.focused = false;
     this.busy = false;
     this.error = null;
@@ -43,12 +44,23 @@ export default class FeedComposer extends Component {
   }
 
   view() {
-    const expanded = this.focused || this.text.trim().length > 0;
+    const expanded = this.focused || this.text.trim().length > 0 || this.heading.trim().length > 0;
 
     return m('.SGFeed-composer', [
       m('.SGFeed-composerAvatar', Avatar(app.session.user, 'SGFeed-composerInitial')),
       m('.SGFeed-composerRight', [
         this.error ? m('.Alert.Alert--error', { style: 'margin-bottom:8px' }, this.error) : null,
+        expanded
+          ? m('input.SGFeed-composerHeading', {
+              type: 'text',
+              maxlength: 255,
+              placeholder: t('heading_placeholder'),
+              'aria-label': t('heading_placeholder'),
+              value: this.heading,
+              disabled: this.busy,
+              oninput: (e) => (this.heading = e.target.value),
+            })
+          : null,
         m('.SGMd-field', [
           expanded ? MarkdownToolbar({ onChange: (next) => this.setText(next), disabled: this.busy }) : null,
           m('textarea.SGFeed-composerTextarea', {
@@ -135,7 +147,13 @@ export default class FeedComposer extends Component {
 
     app.store
       .createRecord('social-group-discussions')
-      .save({ groupId: Number(this.attrs.groupId), content: this.text.trim(), linkPreview: this.linkPreview || null, poll: this.pollData() })
+      .save({
+        groupId: Number(this.attrs.groupId),
+        title: this.heading.trim() || undefined,
+        content: this.text.trim(),
+        linkPreview: this.linkPreview || null,
+        poll: this.pollData(),
+      })
       .then((discussion) => {
         this.reset();
         this.attrs.onPosted(discussion);

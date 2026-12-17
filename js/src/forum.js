@@ -8,6 +8,7 @@ import Link from 'flarum/common/components/Link';
 import LinkButton from 'flarum/common/components/LinkButton';
 import textContrastClass from 'flarum/common/helpers/textContrastClass';
 import UserGroupBadges from './forum/components/UserGroupBadges';
+import GroupsSearchSource from './forum/search/GroupsSearchSource';
 import extend from './forum/extend';
 
 app.initializers.add(
@@ -131,6 +132,14 @@ app.initializers.add(
         );
       });
     }
+
+    // A Groups tab in the forum search, when the admin turns it on. By path:
+    // the search modal is its own chunk.
+    flarumExtend('flarum/forum/components/GlobalSearch', 'sourceItems', function (items) {
+      if (app.forum.attribute('socialGroupsGlobalSearch')) {
+        items.add('social-groups', new GroupsSearchSource(), -10);
+      }
+    });
 
     // ── Sidebar navigation link ────────────────────────────────────────────────
     flarumExtend(IndexSidebar.prototype, 'navItems', function (items) {

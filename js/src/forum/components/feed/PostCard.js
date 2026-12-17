@@ -1,5 +1,6 @@
 import app from 'flarum/forum/app';
 import Component from 'flarum/common/Component';
+import Link from 'flarum/common/components/Link';
 import extractText from 'flarum/common/utils/extractText';
 import humanTime from 'flarum/common/utils/humanTime';
 import Avatar from '../common/Avatar';
@@ -40,6 +41,7 @@ export default class PostCard extends Component {
 
     return m('.SGFeed-post', { className: this.deleting ? 'is-deleting' : '' }, [
       this.header(d, first),
+      this.heading(d),
       this.editing && first ? m(EditForm, { prefix: 'SGFeed', post: first, onDone: () => (this.editing = false) }) : this.content(d, first),
       !this.editing ? viewPostLinkPreview(first?.attribute('linkPreview')) : null,
       this.sharedFrom(d),
@@ -96,6 +98,16 @@ export default class PostCard extends Component {
         ],
       }),
     ]);
+  }
+
+  /** A title the author wrote; an automatic one stays out of the card. */
+  heading(d) {
+    if (!d.attribute('hasHeading')) return null;
+
+    return m(
+      'h2.SGFeed-postHeading',
+      m(Link, { href: app.route('ernestdefoe-social-groups.discussion', { slug: this.attrs.groupSlug, discussionId: d.id() }) }, d.attribute('title'))
+    );
   }
 
   content(d, first) {

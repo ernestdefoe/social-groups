@@ -1497,7 +1497,25 @@
     color: #fff;
   }
 
-  &-composerRight { flex: 1; position: relative; }
+  &-composerRight { flex: 1; position: relative; min-width: 0; }
+
+  &-composerHeading {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 8px;
+    background: var(--control-bg);
+    border: none; outline: none;
+    border-radius: 20px;
+    padding: 9px 16px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: inherit;
+    color: var(--text-color);
+
+    &::placeholder { color: var(--muted-color); font-weight: 400; }
+    &:focus-visible { box-shadow: 0 0 0 2px var(--primary-color, @sg-primary-hex); }
+  }
 
   &-composerTextarea {
     width: 100%;
@@ -1637,6 +1655,15 @@
       color: var(--error-color, #e2574a);
       &:hover { background: fade(#e2574a, 10%); }
     }
+  }
+
+  &-postHeading {
+    margin: 0;
+    padding: 10px 16px 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
   }
 
   &-postContent {
@@ -3534,4 +3561,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .SGSkeleton-bar { animation: none; }
+}
+
+// The author's own title on a feed card. html:not(#x-hi) outranks theme link
+// rules such as Bespoke's `:root:not([data-theme^="dark"]) a:not(.Button)`.
+html:not(#x-hi) .SGFeed-postHeading a {
+  color: var(--text-color);
+  text-decoration: none;
+
+  &:hover, &:focus-visible { color: var(--primary-color, @sg-primary-hex); text-decoration: underline; }
 }

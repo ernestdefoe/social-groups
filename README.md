@@ -32,6 +32,7 @@ A full-featured social groups extension for Flarum 2. Members can create public 
 - **Media attachments** — attach images and files to posts via `fof/upload` (optional).
 - **Pin posts** — group admins can pin discussions to the top of the feed.
 - **Post search** — debounced search bar filters discussions by title or content in real time.
+- **Optional post titles** — the post box has a "Title (optional)" field; a title shows as a heading on the card and links to the post's own page.
 - **Post sharing** — share any discussion into another group you belong to, with an optional comment; shared posts render a quoted card.
 
 ### Discussions
@@ -51,6 +52,10 @@ A full-featured social groups extension for Flarum 2. Members can create public 
 ### Notifications
 - Alert when a new post is created in a group the user participates in.
 - Alert when someone replies directly to a user's post.
+
+### Search and SEO
+- **Groups in the forum search** (admin setting, off by default) — adds a **Groups** tab to Flarum's search with matching groups and group posts, by title or content. Uses fulltext matching (MySQL/MariaDB FULLTEXT indexes, PostgreSQL `to_tsvector`). People only find groups they can see.
+- **Search-engine friendly group pages** — each group and group post has its own title, meta description, Open Graph/Twitter tags and canonical link, plus a plain-HTML version of the group's name, description and latest post links for crawlers. Private groups show non-members a generic page marked `noindex`, with nothing about the group in it. With `fof/seo` or `ernestdefoe/seo` installed, the group pages describe themselves through it.
 
 ### Real-time (optional — requires `flarum/realtime`)
 See the [flarum/realtime Integration](#flarumrealtime-integration) section below.
@@ -93,6 +98,7 @@ Navigate to **Admin → Extensions → Social Groups**:
 
 | Setting | Options | Default |
 |---|---|---|
+| **Include groups in the forum search** | Adds a Groups tab to the forum search (groups and group posts the visitor can see) | Off |
 | **Maximum group image/banner size (bytes)** | Upload size limit for group avatars and banners; blank or 0 uses the default | 5242880 (5 MB) |
 
 ### Who can create groups

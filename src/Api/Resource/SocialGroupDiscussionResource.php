@@ -5,6 +5,7 @@ namespace ErnestDefoe\SocialGroups\Api\Resource;
 use ErnestDefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
 use ErnestDefoe\SocialGroups\Model\SocialGroup;
 use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
+use ErnestDefoe\SocialGroups\Search\GlobalSearch;
 use ErnestDefoe\SocialGroups\Service\Discussion\DiscussionCreator;
 use ErnestDefoe\SocialGroups\Service\Discussion\FeedQuery;
 use ErnestDefoe\SocialGroups\Service\Discussion\ShareDiscussionService;
@@ -66,6 +67,15 @@ class SocialGroupDiscussionResource extends AbstractDatabaseResource
         }
 
         $params = $context->request->getQueryParams();
+
+        if (! isset($params['groupId']) && isset($params[GlobalSearch::PARAM])) {
+            $this->container->make(GlobalSearch::class)->threads($query, $actor, (string) $params[GlobalSearch::PARAM]);
+            $feed->with($query, $actor);
+            $query->with('group');
+
+            return;
+        }
+
         $group = SocialGroup::query()->find((int) ($params['groupId'] ?? 0));
 
         if ($group === null) {
@@ -150,6 +160,10 @@ class SocialGroupDiscussionResource extends AbstractDatabaseResource
                 ->writableOnCreate()
                 ->maxLength(255),
 
+            /** The title was written by the author, so the card shows it as a heading. */
+            Schema\Boolean::make('hasHeading')
+                ->property('has_heading'),
+
             /** Written by DiscussionCreator into the first post. */
             Schema\Str::make('content')
                 ->writableOnCreate()
@@ -166,12 +180,23 @@ class SocialGroupDiscussionResource extends AbstractDatabaseResource
                 ->set(fn () => null)
                 ->get(fn (SocialGroupDiscussion $d, Context $context) => $this->deferred($d, $context, fn () => $this->container->make(Polls::class)->present($d, $context->getActor()))),
 
-            /** A link target for notifications; guests never load the group for it. */
+            /**
+             * A link target for notifications and search results. Guests never
+             * load the group for it, except where the search already has.
+             */
             Schema\Str::make('groupSlug')
                 ->nullable()
-                ->get(fn (SocialGroupDiscussion $d, Context $context) => $context->getActor()->exists
-                    ? $this->deferred($d, $context, fn () => $d->group?->slug)
-                    : null),
+                ->get(fn (SocialGroupDiscussion $d, Context $context) => match (true) {
+                    $d->relationLoaded('group') => $d->group?->slug,
+                    $context->getActor()->exists => $this->deferred($d, $context, fn () => $d->group?->slug),
+                    default => null,
+                }),
+
+            /** Only on search results, whose group is already loaded. */
+            Schema\Str::make('groupName')
+                ->nullable()
+                ->visible(fn (SocialGroupDiscussion $d) => $d->relationLoaded('group'))
+                ->get(fn (SocialGroupDiscussion $d) => $d->group?->name),
 
             Schema\Integer::make('commentCount')
                 ->property('comment_count'),

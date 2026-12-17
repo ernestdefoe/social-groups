@@ -274,3 +274,76 @@
 .GroupPage-kioskOffer {
   margin-bottom: 20px;
 }
+
+// ============================================================
+// Groups tab of the forum search (in forum.css: the search modal opens on
+// every page, not only on group pages)
+// ============================================================
+
+html:not(#x-hi) .SGSearchResult > a {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  white-space: normal;
+  color: var(--text-color);
+  text-decoration: none;
+}
+
+.SGSearchResult-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--control-bg);
+  color: var(--control-color);
+}
+
+.SGSearchResult-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.SGSearchResult-title {
+  font-weight: 600;
+  color: var(--text-color);
+  overflow-wrap: anywhere;
+}
+
+.SGSearchResult-group,
+.SGSearchResult-excerpt {
+  font-size: 0.85em;
+  color: var(--muted-color);
+  overflow-wrap: anywhere;
+}
+
+.SGSearchResult-excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.SGSearchResult mark {
+  background: none;
+  color: var(--primary-color);
+  font-weight: 700;
+}
+
+// With a Groups tab beside core's (and flarum/messages'), the search tabs are
+// wider than a phone: core's row overflows visibly and the last tab runs off
+// the screen. On phones the row scrolls sideways instead.
+@media (max-width: 767px) {
+  .SearchModal .Tabs-nav {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+    > .Button { flex: none; }
+  }
+}
