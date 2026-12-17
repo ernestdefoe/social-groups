@@ -10,8 +10,11 @@ use ErnestDefoe\SocialGroups\Model\SgPollOption;
 use ErnestDefoe\SocialGroups\Model\SgPollVote;
 use ErnestDefoe\SocialGroups\Model\SocialGroupArticle;
 use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
+use ErnestDefoe\SocialGroups\Model\SocialGroupJoinRequest;
+use ErnestDefoe\SocialGroups\Model\SocialGroupMember;
 use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
 use ErnestDefoe\SocialGroups\Model\SocialGroupPostReaction;
+use ErnestDefoe\SocialGroups\Model\SocialGroupUserPrimary;
 use ErnestDefoe\SocialGroups\Service\Discussion\DiscussionCreator;
 use ErnestDefoe\SocialGroups\Support\LinkPreviewSanitizer;
 use Flarum\Formatter\Formatter;
@@ -116,7 +119,8 @@ class PostWriter
     }
 
     /**
-     * Everything a deleted group held, drafts included, children first. The
+     * Everything a deleted group held, drafts included, children first, and
+     * its members and requests. The
      * foreign keys do this on MySQL and PostgreSQL; SQLite does not enforce
      * them, so it is done here for all three.
      *
@@ -137,6 +141,9 @@ class PostWriter
         SocialGroupPost::query()->withoutGlobalScope(HidesUnpublishedArticles::class)->where('group_id', $groupId)->update(['parent_post_id' => null]);
         SocialGroupPost::query()->withoutGlobalScope(HidesUnpublishedArticles::class)->where('group_id', $groupId)->delete();
         $threads()->delete();
+        SocialGroupJoinRequest::query()->where('group_id', $groupId)->delete();
+        SocialGroupMember::query()->where('group_id', $groupId)->delete();
+        SocialGroupUserPrimary::query()->where('group_id', $groupId)->update(['group_id' => null]);
 
         return array_values(array_map('strval', $covers));
     }

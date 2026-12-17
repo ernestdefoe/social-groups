@@ -33,7 +33,8 @@
         "fof/seo": "Group pages describe themselves through its Open Graph, schema.org and breadcrumb tags",
         "ernestdefoe/seo": "Group pages describe themselves through its Open Graph and schema.org tags",
         "ernestdefoe/estuary": "Blog articles appear in Estuary's feed",
-        "fof/sitemap": "Public blogs and their articles are listed in the sitemap"
+        "fof/sitemap": "Public blogs and their articles are listed in the sitemap",
+        "flarum/gdpr": "Lets members export their group content and have it erased."
     },
     "autoload": {
         "psr-4": {
@@ -65,12 +66,14 @@
                 "fof/seo",
                 "ernestdefoe/seo",
                 "ernestdefoe/estuary",
-                "fof/sitemap"
+                "fof/sitemap",
+                "flarum/gdpr"
             ]
         }
     },
     "require-dev": {
         "ernestdefoe/seo": "^2.0",
+        "flarum/gdpr": "^2.0",
         "flarum/phpstan": "^2.0",
         "flarum/testing": "^2.0",
         "fof/seo": "^4.0@beta",

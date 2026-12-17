@@ -111,13 +111,16 @@ class SocialGroupResource extends AbstractDatabaseResource
 
     /**
      * A group's threads, posts, polls and articles go with it, drafts too,
-     * and so do the article covers in storage.
+     * and so do its picture, banner and article covers in storage.
      */
     public function deleting(object $model, BaseContext $context): void
     {
         $covers = $this->container->make(PostWriter::class)->deleteGroupContent((int) $model->id);
         $images = $this->container->make(GroupImages::class);
-        foreach ($covers as $cover) {
+        foreach ([...$covers, $model->image_url, $model->banner_url] as $cover) {
+            if (! $cover) {
+                continue;
+            }
             $images->remove($cover);
         }
     }
