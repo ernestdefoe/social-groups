@@ -5,11 +5,13 @@ namespace ErnestDefoe\SocialGroups\Api\Resource;
 use ErnestDefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
 use ErnestDefoe\SocialGroups\Feed\HomeFeed;
 use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroupArticle;
 use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
 use ErnestDefoe\SocialGroups\Search\GlobalSearch;
 use ErnestDefoe\SocialGroups\Service\Discussion\DiscussionCreator;
 use ErnestDefoe\SocialGroups\Service\Discussion\FeedQuery;
 use ErnestDefoe\SocialGroups\Service\Discussion\ShareDiscussionService;
+use ErnestDefoe\SocialGroups\Service\Group\GroupImages;
 use ErnestDefoe\SocialGroups\Service\Poll\Polls;
 use ErnestDefoe\SocialGroups\Service\Post\PostWriter;
 use Flarum\Api\Context;
@@ -326,6 +328,15 @@ class SocialGroupDiscussionResource extends AbstractDatabaseResource
     {
         $this->container->make(Polls::class)->delete((int) $model->id);
         $this->container->make(PostWriter::class)->deleteThreadPosts((int) $model->id);
+
+        /* An article's thread takes the article and its cover with it (SQLite keeps no foreign keys). */
+        $article = SocialGroupArticle::query()->where('discussion_id', $model->id)->first();
+        if ($article !== null) {
+            $article->delete();
+            if ($article->cover_path) {
+                $this->container->make(GroupImages::class)->remove($article->cover_path);
+            }
+        }
     }
 
     /**

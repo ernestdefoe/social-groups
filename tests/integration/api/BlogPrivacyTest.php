@@ -131,9 +131,16 @@ class BlogPrivacyTest extends TestCase
         $this->seedArticles();
 
         foreach (self::OUTSIDERS + [2 => 'owner', 5 => 'editor'] as $actor => $who) {
+            $editor = in_array($actor, [2, 5], true);
             foreach ($this->secret as $kind => $article) {
                 $this->assertSame(404, $this->json('GET', '/api/social-group-discussions/'.$article->discussion_id, $actor ?: null)[0], "$who opens the $kind article's thread");
-                $this->assertNoSecret($this->body('GET', '/api/social-group-posts', $actor, ['discussionId' => $article->discussion_id]), $who, "the $kind article's posts");
+                $posts = $this->body('GET', '/api/social-group-posts', $actor, ['discussionId' => $article->discussion_id]);
+                if ($editor || ($actor === 6 && $kind === 'pending')) {
+                    /* The same rule as the article itself: its editors and its author read its comments. */
+                    $this->assertStringContainsString('Zanzibar', $posts, "$who reads the $kind article's posts");
+                } else {
+                    $this->assertNoSecret($posts, $who, "the $kind article's posts");
+                }
             }
             $this->assertNoSecret($this->body('GET', '/api/social-group-discussions', $actor, ['groupId' => 1]), $who, 'the group feed');
         }

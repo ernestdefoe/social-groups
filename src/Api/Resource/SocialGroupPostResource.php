@@ -3,6 +3,7 @@
 namespace ErnestDefoe\SocialGroups\Api\Resource;
 
 use ErnestDefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
+use ErnestDefoe\SocialGroups\Model\Scope\HidesUnpublishedArticles;
 use ErnestDefoe\SocialGroups\Model\SocialGroup;
 use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
 use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
@@ -62,7 +63,10 @@ class SocialGroupPostResource extends AbstractDatabaseResource
         $actor = RequestUtil::getActor($context->request);
 
         if (! $context->listing(self::class)) {
-            if (! $this->access()->isPrivileged($actor)) {
+            if ($this->access()->isPrivileged($actor)) {
+                /* Forum moderators reach the posts of an unpublished article too. */
+                $query->withoutGlobalScope(HidesUnpublishedArticles::class);
+            } else {
                 $query->whereIn(
                     'social_group_posts.group_id',
                     $this->access()->scopeVisible(SocialGroup::query()->select('social_groups.id'), $actor)
@@ -73,7 +77,8 @@ class SocialGroupPostResource extends AbstractDatabaseResource
         }
 
         $discussion = SocialGroupDiscussion::query()
-            ->with('group')
+            ->withoutGlobalScope(HidesUnpublishedArticles::class)
+            ->with(['group', 'article'])
             ->find((int) ($context->request->getQueryParams()['discussionId'] ?? 0));
 
         if ($discussion?->group === null) {
@@ -83,6 +88,15 @@ class SocialGroupPostResource extends AbstractDatabaseResource
         }
         if (! $this->access()->canSee($actor, $discussion->group)) {
             throw new PermissionDeniedException();
+        }
+        if ($discussion->article !== null) {
+            /* An article not yet live: its author and the blog's editors still see its comments, nobody else. */
+            if (! $this->access()->canReadArticle($actor, $discussion->group, $discussion->article, (int) $discussion->article->user_id)) {
+                $query->whereRaw('1 = 0');
+
+                return;
+            }
+            $query->withoutGlobalScope(HidesUnpublishedArticles::class);
         }
 
         $query->where('social_group_posts.discussion_id', $discussion->id)

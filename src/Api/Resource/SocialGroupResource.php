@@ -11,6 +11,7 @@ use ErnestDefoe\SocialGroups\Model\SocialGroupArticle;
 use ErnestDefoe\SocialGroups\Search\GlobalSearch;
 use ErnestDefoe\SocialGroups\Service\Group\GroupImages;
 use ErnestDefoe\SocialGroups\Service\Group\Memberships;
+use ErnestDefoe\SocialGroups\Service\Post\PostWriter;
 use Flarum\Api\Context;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;
@@ -106,6 +107,19 @@ class SocialGroupResource extends AbstractDatabaseResource
         }
 
         $query->orderByDesc('is_featured')->orderByDesc('member_count');
+    }
+
+    /**
+     * A group's threads, posts, polls and articles go with it, drafts too,
+     * and so do the article covers in storage.
+     */
+    public function deleting(object $model, BaseContext $context): void
+    {
+        $covers = $this->container->make(PostWriter::class)->deleteGroupContent((int) $model->id);
+        $images = $this->container->make(GroupImages::class);
+        foreach ($covers as $cover) {
+            $images->remove($cover);
+        }
     }
 
     public function endpoints(): array

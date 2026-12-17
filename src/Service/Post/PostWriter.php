@@ -5,6 +5,10 @@ namespace ErnestDefoe\SocialGroups\Service\Post;
 use Carbon\Carbon;
 use ErnestDefoe\SocialGroups\Access\GroupAccess;
 use ErnestDefoe\SocialGroups\Model\Scope\HidesUnpublishedArticles;
+use ErnestDefoe\SocialGroups\Model\SgPoll;
+use ErnestDefoe\SocialGroups\Model\SgPollOption;
+use ErnestDefoe\SocialGroups\Model\SgPollVote;
+use ErnestDefoe\SocialGroups\Model\SocialGroupArticle;
 use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
 use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
 use ErnestDefoe\SocialGroups\Model\SocialGroupPostReaction;
@@ -96,7 +100,7 @@ class PostWriter
      */
     public function deleteReplies(SocialGroupPost $post): int
     {
-        $ids = SocialGroupPost::query()->where('parent_post_id', $post->id)->pluck('id')->all();
+        $ids = SocialGroupPost::query()->withoutGlobalScope(HidesUnpublishedArticles::class)->where('parent_post_id', $post->id)->pluck('id')->all();
         $this->purge([$post->id, ...$ids], keep: $post->id);
 
         return count($ids);
@@ -109,6 +113,32 @@ class PostWriter
     {
         /* A draft article's posts too: the article scope must not keep them alive. */
         $this->purge(SocialGroupPost::query()->withoutGlobalScope(HidesUnpublishedArticles::class)->where('discussion_id', $discussionId)->pluck('id')->all());
+    }
+
+    /**
+     * Everything a deleted group held, drafts included, children first. The
+     * foreign keys do this on MySQL and PostgreSQL; SQLite does not enforce
+     * them, so it is done here for all three.
+     *
+     * @return list<string> the article covers to remove from storage
+     */
+    public function deleteGroupContent(int $groupId): array
+    {
+        $threads = fn () => SocialGroupDiscussion::query()->withoutGlobalScope(HidesUnpublishedArticles::class)->where('group_id', $groupId)->select('id');
+        $polls = fn () => SgPoll::query()->whereIn('discussion_id', $threads())->select('id');
+
+        $covers = SocialGroupArticle::query()->where('group_id', $groupId)->whereNotNull('cover_path')->pluck('cover_path')->all();
+
+        SgPollVote::query()->whereIn('poll_id', $polls())->delete();
+        SgPollOption::query()->whereIn('poll_id', $polls())->delete();
+        SgPoll::query()->whereIn('discussion_id', $threads())->delete();
+        SocialGroupPostReaction::query()->whereIn('post_id', SocialGroupPost::query()->withoutGlobalScope(HidesUnpublishedArticles::class)->where('group_id', $groupId)->select('id'))->delete();
+        SocialGroupArticle::query()->where('group_id', $groupId)->delete();
+        SocialGroupPost::query()->withoutGlobalScope(HidesUnpublishedArticles::class)->where('group_id', $groupId)->update(['parent_post_id' => null]);
+        SocialGroupPost::query()->withoutGlobalScope(HidesUnpublishedArticles::class)->where('group_id', $groupId)->delete();
+        $threads()->delete();
+
+        return array_values(array_map('strval', $covers));
     }
 
     /**
@@ -126,7 +156,9 @@ class PostWriter
 
     public function deleted(int $discussionId, int $count): void
     {
+        /* An unpublished article's thread still keeps its count right. */
         SocialGroupDiscussion::query()
+            ->withoutGlobalScope(HidesUnpublishedArticles::class)
             ->whereKey($discussionId)
             ->update(['comment_count' => SocialGroupDiscussion::query()->getQuery()->raw('CASE WHEN comment_count > '.$count.' THEN comment_count - '.$count.' ELSE 0 END')]);
     }
