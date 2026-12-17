@@ -171,6 +171,7 @@ return [
         // flarum/gdpr: a member's group content in their export, and gone (or kept under the anonymized name) when they are erased.
         ->whenExtensionEnabled('flarum-gdpr', fn () => [
             (new \Flarum\Gdpr\Extend\UserData())->addType(\ErnestDefoe\SocialGroups\Integration\Gdpr\SocialGroupsData::class),
+            (new Extend\Event())->listen(\Flarum\Gdpr\Events\Erased::class, \ErnestDefoe\SocialGroups\Integration\Gdpr\EraseGroupContent::class),
         ]),
 
     // Groups in the forum's search, and the Home feed: both off until an admin turns them on.

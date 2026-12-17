@@ -5,6 +5,7 @@ namespace ErnestDefoe\SocialGroups\Tests\integration\api;
 use Carbon\Carbon;
 use ErnestDefoe\SocialGroups\Blog\ArticleWriter;
 use ErnestDefoe\SocialGroups\Gdpr\GroupContent;
+use ErnestDefoe\SocialGroups\Gdpr\GroupContentExport;
 use ErnestDefoe\SocialGroups\Integration\Gdpr\SocialGroupsData;
 use ErnestDefoe\SocialGroups\Model\SocialGroup;
 use ErnestDefoe\SocialGroups\Model\SocialGroupArticle;
@@ -105,7 +106,7 @@ class GdprTest extends TestCase
     public function the_export_holds_everything_they_made_and_nothing_of_anyone_elses()
     {
         $this->article('draft');
-        $data = $this->content()->export($this->user(2));
+        $data = (new GroupContentExport())->export($this->user(2));
 
         $this->assertSame(['Public Open', 'Secret Club'], array_column($data['groups_created'], 'name'));
         $this->assertSame(['Public Open', 'Secret Club'], array_column($data['memberships'], 'group'));

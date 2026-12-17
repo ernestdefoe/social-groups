@@ -2,14 +2,15 @@
 
 namespace ErnestDefoe\SocialGroups\Integration\Gdpr;
 
-use ErnestDefoe\SocialGroups\Gdpr\GroupContent;
+use ErnestDefoe\SocialGroups\Gdpr\GroupContentExport;
 use Flarum\Gdpr\Data\Type;
 
 /**
  * flarum/gdpr's entry for Social Groups: groups and blogs a member created,
  * their memberships and requests, threads, articles, posts, reactions and
- * poll votes. flarum/gdpr builds data types with `new`, so the work is in
- * GroupContent, taken from the container.
+ * poll votes. flarum/gdpr builds data types with `new`, so nothing can be
+ * injected here: the export is plain queries, and anonymizing and deleting
+ * happen in EraseGroupContent, on flarum/gdpr's Erased event.
  */
 class SocialGroupsData extends Type
 {
@@ -30,16 +31,16 @@ class SocialGroupsData extends Type
 
     public function export(): ?array
     {
-        return [['social-groups/social-groups.json' => $this->encodeForExport(resolve(GroupContent::class)->export($this->user))]];
+        return [['social-groups/social-groups.json' => $this->encodeForExport((new GroupContentExport())->export($this->user))]];
     }
 
+    /** See EraseGroupContent. */
     public function anonymize(): void
     {
-        resolve(GroupContent::class)->anonymize($this->user);
     }
 
+    /** See EraseGroupContent. */
     public function delete(): void
     {
-        resolve(GroupContent::class)->erase($this->user);
     }
 }
