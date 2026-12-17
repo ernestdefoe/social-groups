@@ -66,18 +66,18 @@ class GroupContent
         }
 
         $this->db->transaction(function () use ($id, $articleThreads) {
-            /* Their posts, and the replies under them, as deleting a post does. Ids, not subqueries: MySQL refuses to change a table it reads in the same statement. */
-            $mine = fn () => $this->posts()->where('user_id', $id)->select('id');
-            $gone = $this->posts()->where(fn (Builder $q) => $q->whereIn('id', $mine())->orWhereIn('parent_post_id', $mine()))->get(['id', 'discussion_id']);
-
-            $postIds = $gone->pluck('id')->all();
-            $threadIds = $gone->pluck('discussion_id')->unique()->values()->all();
+            /*
+             * Their posts. Replies under them are kept: their own go with
+             * the rest of their posts, other members' move up to the thread
+             * (replies are one level deep, so that is where they belong).
+             */
+            $mine = $this->posts()->where('user_id', $id)->get(['id', 'discussion_id']);
+            $postIds = $mine->pluck('id')->all();
+            $threadIds = $mine->pluck('discussion_id')->unique()->values()->all();
 
             foreach (array_chunk($postIds, 500) as $chunk) {
-                SocialGroupPostReaction::query()->whereIn('post_id', $chunk)->delete();
                 $this->posts()->whereIn('parent_post_id', $chunk)->update(['parent_post_id' => null]);
-            }
-            foreach (array_chunk($postIds, 500) as $chunk) {
+                SocialGroupPostReaction::query()->whereIn('post_id', $chunk)->delete();
                 $this->posts()->whereIn('id', $chunk)->delete();
             }
 

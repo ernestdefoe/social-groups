@@ -27,7 +27,8 @@ use PHPUnit\Framework\Attributes\Test;
  * 2 replies under 5's post, 2 reacts to 5's post and 5 to 2's, a poll in
  * thread 1 with a vote from each, a reply notification about 2's post, a
  * pending join request and a primary group for 2, and in blog 3 a draft
- * article by 3 that 2 never sees.
+ * article by 3 that 2 never sees. Erasing 2 keeps 6's reply (it moves up
+ * to the thread).
  */
 class GdprTest extends TestCase
 {
@@ -54,6 +55,7 @@ class GdprTest extends TestCase
             'sg_poll_options' => [['id' => 1, 'poll_id' => 1, 'text' => 'Trail'], ['id' => 2, 'poll_id' => 1, 'text' => 'Road']],
             'sg_poll_votes' => [['id' => 1, 'poll_id' => 1, 'option_id' => 1, 'user_id' => 2], ['id' => 2, 'poll_id' => 1, 'option_id' => 2, 'user_id' => 5]],
             'notifications' => [
+                ['id' => 3, 'user_id' => 2, 'from_user_id' => 6, 'type' => 'socialGroupNewReply', 'subject_id' => 4, 'created_at' => $now],
                 ['id' => 1, 'user_id' => 5, 'from_user_id' => 2, 'type' => 'socialGroupNewReply', 'subject_id' => 5, 'created_at' => $now],
                 ['id' => 2, 'user_id' => 6, 'from_user_id' => 5, 'type' => 'socialGroupNewReply', 'subject_id' => 2, 'created_at' => $now],
             ],
@@ -142,7 +144,9 @@ class GdprTest extends TestCase
         $this->content()->erase($this->user(2));
 
         $this->assertSame(0, $this->rows('social_group_posts', ['user_id' => 2]));
-        $this->assertSame(0, $this->rows('social_group_posts', ['id' => 4]), 'A reply under their post goes with it');
+        $reply = $this->database()->table('social_group_posts')->where('id', 4)->first();
+        $this->assertNotNull($reply, 'Another member\'s reply under their post stays');
+        $this->assertNull($reply->parent_post_id, 'It moves up to the thread');
         $this->assertSame(1, $this->rows('social_group_posts', ['id' => 2]), 'Others\' posts stay');
 
         $this->assertSame(0, $this->rows('social_group_articles', ['id' => $article->id]), 'Their article, whole');
@@ -151,15 +155,15 @@ class GdprTest extends TestCase
 
         $thread = $this->database()->table('social_group_discussions')->where('id', 1)->first();
         $this->assertNotNull($thread, 'A thread with others\' posts left stays');
-        $this->assertSame(1, (int) $thread->comment_count);
-        $this->assertSame(5, (int) $thread->last_posted_user_id);
+        $this->assertSame(2, (int) $thread->comment_count, '5\'s post and 6\'s reply');
+        $this->assertSame(6, (int) $thread->last_posted_user_id);
         $this->assertSame(0, $this->rows('social_group_discussions', ['id' => 2]), 'A thread left empty goes');
 
         $this->assertSame(0, $this->rows('social_group_post_reactions', ['user_id' => 2]));
         $this->assertSame(0, $this->rows('social_group_post_reactions', ['post_id' => 1]));
         $this->assertSame(1, $this->rows('sg_poll_votes'), 'Only 5\'s vote is left');
         $this->assertSame(1, $this->rows('sg_polls'), 'The poll stays in the thread that stays');
-        $this->assertSame([2], $this->database()->table('notifications')->pluck('id')->map(fn ($id) => (int) $id)->all(), 'Only the notification about a post that is left');
+        $this->assertSame([2, 3], $this->database()->table('notifications')->orderBy('id')->pluck('id')->map(fn ($id) => (int) $id)->all(), 'Only notifications about posts that are left (3 is addressed to them: core removes it with the account)');
         $this->assertSame(0, $this->rows('social_group_join_requests'));
         $this->assertSame(0, $this->rows('social_group_user_primary', ['user_id' => 2]));
         $this->assertSame(0, $this->rows('social_group_members', ['user_id' => 2]));

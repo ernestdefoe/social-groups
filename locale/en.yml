@@ -375,7 +375,7 @@ ernestdefoe-social-groups:
     gdpr:
       export: "Social groups and blogs: the groups and blogs you created, your memberships and join requests, your threads, articles and posts, your reactions and poll votes."
       anonymize: "Social groups and blogs: your threads, articles and posts stay under the anonymized name; open join requests are withdrawn."
-      delete: "Social groups and blogs: your articles, posts and the replies under them, reactions, poll votes, memberships and join requests are deleted. Threads go once nothing is left in them; a group you created passes to its longest-serving moderator or member."
+      delete: "Social groups and blogs: your articles, posts, reactions, poll votes, memberships and join requests are deleted; replies others wrote under your posts stay. Threads go once nothing is left in them; a group you created passes to its longest-serving moderator or member."
     kiosk:
       group: Social group
     shared_from: "Shared from {name}"
