@@ -25,7 +25,7 @@ class ErnestdefoeSeoGroupPage implements PageDriverInterface
 
     public function handleRoutes(): array
     {
-        return [GroupPageMeta::INDEX, GroupPageMeta::SHOW, GroupPageMeta::DISCUSSION];
+        return GroupPageMeta::ROUTES;
     }
 
     /** @return void */

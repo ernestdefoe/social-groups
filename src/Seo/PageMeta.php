@@ -11,6 +11,7 @@ final class PageMeta
     /**
      * @param list<array{0: string, 1: ?string}> $breadcrumb name and path, the page itself last
      * @param list<array{0: string, 1: string}> $links      a few public links for crawlers: title and path
+     * @param string|null $schema the schema.org type, when not the default for $type
      */
     public function __construct(
         public readonly string $title,
@@ -25,6 +26,7 @@ final class PageMeta
         public readonly array $links = [],
         public readonly ?string $publishedAt = null,
         public readonly ?string $updatedAt = null,
+        public readonly ?string $schema = null,
     ) {
     }
 }

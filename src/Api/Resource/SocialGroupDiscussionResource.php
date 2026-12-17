@@ -72,7 +72,7 @@ class SocialGroupDiscussionResource extends AbstractDatabaseResource
         if (! isset($params['groupId']) && isset($params[HomeFeed::PARAM])) {
             /* A feed line shows the title, author and group: nothing else of the card is loaded. */
             $this->container->make(HomeFeed::class)->threads($query, $actor, (string) $params[HomeFeed::PARAM]);
-            $query->with(['user', 'group']);
+            $query->with(['user', 'group', 'article']);
 
             return;
         }
@@ -80,7 +80,7 @@ class SocialGroupDiscussionResource extends AbstractDatabaseResource
         if (! isset($params['groupId']) && isset($params[GlobalSearch::PARAM])) {
             $this->container->make(GlobalSearch::class)->threads($query, $actor, (string) $params[GlobalSearch::PARAM]);
             $feed->with($query, $actor);
-            $query->with('group');
+            $query->with(['group', 'article']);
 
             return;
         }
@@ -206,6 +206,17 @@ class SocialGroupDiscussionResource extends AbstractDatabaseResource
                 ->nullable()
                 ->visible(fn (SocialGroupDiscussion $d) => $d->relationLoaded('group'))
                 ->get(fn (SocialGroupDiscussion $d) => $d->group?->name),
+
+            /** A blog article's address and cover, where the article is loaded (search, Home feed). */
+            Schema\Str::make('articleSlug')
+                ->nullable()
+                ->visible(fn (SocialGroupDiscussion $d) => $d->relationLoaded('article') && $d->article !== null)
+                ->get(fn (SocialGroupDiscussion $d) => $d->article?->slug),
+
+            Schema\Str::make('articleCoverUrl')
+                ->nullable()
+                ->visible(fn (SocialGroupDiscussion $d) => $d->relationLoaded('article') && $d->article !== null)
+                ->get(fn (SocialGroupDiscussion $d) => $d->article?->cover_path ? $this->assetUrl()->resolve($d->article->cover_path) : null),
 
             /** Only where the group is already loaded (search, Home feed). */
             Schema\Str::make('groupColor')

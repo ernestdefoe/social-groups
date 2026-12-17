@@ -15,5 +15,7 @@ parameters:
     # Kiosk is optional and unreleased: its classes load only when it is enabled.
     excludePaths:
         - src/Kiosk
+        - src/Integration/Estuary
     ignoreErrors:
         - '#ErnestDefoe\\Kiosk\\#'
+        - '#ErnestDefoe\\Estuary\\#'

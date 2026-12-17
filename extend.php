@@ -75,7 +75,8 @@ return [
     new Extend\Locales(__DIR__.'/locale'),
 
     (new Extend\Routes('forum'))
-        ->get('/groups/{slug}/feed.rss', 'ernestdefoe-social-groups.rss', GroupRssFeedController::class),
+        ->get('/groups/{slug}/feed.rss', 'ernestdefoe-social-groups.rss', GroupRssFeedController::class)
+        ->get('/blogs/{slug}/feed.rss', 'ernestdefoe-social-groups.blog-rss', GroupRssFeedController::class),
 
     /**
      * The routes that are not CRUD on a resource. Everything else is served by
@@ -155,6 +156,17 @@ return [
         ->whenExtensionEnabled('ernestdefoe-seo', fn () => [
             (new \Ernestdefoe\Seo\Extend\SEO())
                 ->addExtender('ernestdefoe_social_groups', ErnestdefoeSeoGroupPage::class),
+        ]),
+
+    // Blog articles in Estuary's feed and fof/sitemap, each only while that extension is enabled.
+    (new Extend\Conditional())
+        ->whenExtensionEnabled('ernestdefoe-estuary', fn () => [
+            (new \ErnestDefoe\Estuary\Extend\Feed())->source(\ErnestDefoe\SocialGroups\Integration\Estuary\BlogArticleSource::class),
+        ])
+        ->whenExtensionEnabled('fof-sitemap', fn () => [
+            (new \FoF\Sitemap\Extend\Sitemap())
+                ->addResource(\ErnestDefoe\SocialGroups\Integration\Sitemap\BlogsSitemap::class)
+                ->addResource(\ErnestDefoe\SocialGroups\Integration\Sitemap\BlogArticlesSitemap::class),
         ]),
 
     // Groups in the forum's search, and the Home feed: both off until an admin turns them on.

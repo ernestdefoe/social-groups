@@ -27,7 +27,7 @@ trait DescribesGroupPage
         $properties
             ->setUrl($meta->path)
             ->setCanonicalUrl($meta->path)
-            ->setSchemaJson('@type', $meta->type === 'article' ? 'DiscussionForumPosting' : 'CollectionPage')
+            ->setSchemaJson('@type', $meta->schema ?? ($meta->type === 'article' ? 'DiscussionForumPosting' : 'CollectionPage'))
             ->setSchemaJson('name', $meta->title);
 
         if ($meta->description !== null) {

@@ -26,7 +26,7 @@ class FofSeoGroupPage implements PageDriverInterface
 
     public function handleRoutes(): array
     {
-        return [GroupPageMeta::INDEX, GroupPageMeta::SHOW, GroupPageMeta::DISCUSSION];
+        return GroupPageMeta::ROUTES;
     }
 
     public function handle(ServerRequestInterface $request, SeoProperties $properties): void

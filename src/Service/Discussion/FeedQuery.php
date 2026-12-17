@@ -30,6 +30,10 @@ class FeedQuery
         $query->where(fn (Builder $q) => $q->whereNull('social_group_discussions.is_gallery')
             ->orWhere('social_group_discussions.is_gallery', false));
 
+        /* A blog's articles live on its Articles tab, never in the feed of posts. */
+        $query->whereNotExists(fn ($articles) => $articles->selectRaw('1')->from('social_group_articles')
+            ->whereColumn('social_group_articles.discussion_id', 'social_group_discussions.id'));
+
         $term = trim((string) ($params['searchTerm'] ?? ''));
         if ($term !== '') {
             $this->fulltext->threads($query, $this->fulltext->words($term));

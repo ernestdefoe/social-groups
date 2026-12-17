@@ -31,7 +31,9 @@
         "fof/upload": "^2.0 — required for file/image attachments in group posts (the attach button in the post composer calls /api/fof/upload)",
         "ernestdefoe/kiosk": "Sell membership of paid groups",
         "fof/seo": "Group pages describe themselves through its Open Graph, schema.org and breadcrumb tags",
-        "ernestdefoe/seo": "Group pages describe themselves through its Open Graph and schema.org tags"
+        "ernestdefoe/seo": "Group pages describe themselves through its Open Graph and schema.org tags",
+        "ernestdefoe/estuary": "Blog articles appear in Estuary's feed",
+        "fof/sitemap": "Public blogs and their articles are listed in the sitemap"
     },
     "autoload": {
         "psr-4": {
@@ -61,7 +63,9 @@
                 "flarum/markdown",
                 "flarum/bbcode",
                 "fof/seo",
-                "ernestdefoe/seo"
+                "ernestdefoe/seo",
+                "ernestdefoe/estuary",
+                "fof/sitemap"
             ]
         }
     },
@@ -69,7 +73,8 @@
         "ernestdefoe/seo": "^2.0",
         "flarum/phpstan": "^2.0",
         "flarum/testing": "^2.0",
-        "fof/seo": "^4.0@beta"
+        "fof/seo": "^4.0@beta",
+        "fof/sitemap": "^3.2"
     },
     "scripts": {
         "test": [

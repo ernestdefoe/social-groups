@@ -76,8 +76,13 @@ ernestdefoe-social-groups:
       load_more: Load more
       replies: "{count, plural, one {# reply} other {# replies}}"
       posted: "{name} posted {ago}"
+    blogs:
+      title: Blogs
+      articles: Articles
+      article: Article
     seo:
       index_description: Find a group to join, or start your own.
+      blogs_description: Blogs written by members of this forum.
       group_description: "{name}, a group on this forum."
     search:
       tab: Groups

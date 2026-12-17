@@ -4,6 +4,7 @@ namespace ErnestDefoe\SocialGroups\Api\Controller;
 
 use ErnestDefoe\SocialGroups\Access\GroupAccess;
 use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroupArticle;
 use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
 use Flarum\Formatter\Formatter;
 use Flarum\Foundation\Config;
@@ -37,7 +38,7 @@ class GroupRssFeedController implements RequestHandlerInterface
         try {
             $slug = $request->getAttribute('slug');
             if (! $slug) {
-                preg_match('#/groups/([^/]+)/feed\.rss#', $request->getUri()->getPath(), $m);
+                preg_match('#/(?:groups|blogs)/([^/]+)/feed\.rss#', $request->getUri()->getPath(), $m);
                 $slug = $m[1] ?? null;
             }
             $group = SocialGroup::where('slug', $slug)->firstOrFail();
@@ -47,6 +48,9 @@ class GroupRssFeedController implements RequestHandlerInterface
             }
 
             $baseUrl = rtrim((string) $this->config->url(), '/');
+            if ($group->isBlog()) {
+                return $this->blogFeed($group, $baseUrl);
+            }
             $groupUrl = $baseUrl.'/groups/'.rawurlencode($slug);
             $feedUrl = $groupUrl.'/feed.rss';
 
@@ -119,6 +123,60 @@ class GroupRssFeedController implements RequestHandlerInterface
 
             return $this->xmlError($this->translator->trans('ernestdefoe-social-groups.lib.errors.unexpected'), 500);
         }
+    }
+
+    /**
+     * A blog's feed: its live articles, newest first, each linking to its
+     * article page. Drafts and anything not yet live never get here (the
+     * query asks for live articles only, as a guest would see them).
+     */
+    private function blogFeed(SocialGroup $group, string $baseUrl): ResponseInterface
+    {
+        $blogUrl = $baseUrl.'/blogs/'.rawurlencode($group->slug);
+        $articles = SocialGroupArticle::query()
+            ->where('group_id', $group->id)
+            ->where(fn ($q) => $q->where('status', SocialGroupArticle::PUBLISHED)
+                ->orWhere(fn ($due) => $due->where('status', SocialGroupArticle::SCHEDULED)->where('publish_at', '<=', \Carbon\Carbon::now())))
+            ->with(['author', 'discussion'])
+            ->orderByRaw('coalesce(published_at, publish_at) desc')
+            ->take(20)
+            ->get();
+
+        $items = $articles->map(function (SocialGroupArticle $a) use ($blogUrl) {
+            $url = $blogUrl.'/'.rawurlencode($a->slug);
+            $date = ($a->published_at ?? $a->publish_at)?->format(\DateTime::RSS) ?? date(\DateTime::RSS);
+
+            return implode("\n", [
+                '  <item>',
+                '    <title>'.$this->esc((string) $a->discussion?->title).'</title>',
+                '    <link>'.$this->esc($url).'</link>',
+                '    <guid isPermaLink="true">'.$this->esc($url).'</guid>',
+                '    <pubDate>'.$this->esc($date).'</pubDate>',
+                '    <author>'.$this->esc((string) $a->author?->display_name).'</author>',
+                '    <description>'.$this->esc((string) ($a->summary ?? '')).'</description>',
+                '  </item>',
+            ]);
+        })->implode("\n");
+
+        $xml = implode("\n", [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+            '<channel>',
+            '  <title>'.$this->esc($group->name).'</title>',
+            '  <link>'.$this->esc($blogUrl).'</link>',
+            '  <description>'.$this->esc($group->tagline ?? $group->description ?? '').'</description>',
+            '  <language>'.$this->esc($this->resolveLanguageTag()).'</language>',
+            '  <lastBuildDate>'.$this->esc(($articles->first()->published_at ?? \Carbon\Carbon::now())->format(\DateTime::RSS)).'</lastBuildDate>',
+            '  <atom:link href="'.$this->esc($blogUrl.'/feed.rss').'" rel="self" type="application/rss+xml" />',
+            $items,
+            '</channel>',
+            '</rss>',
+        ]);
+
+        $response = new Response();
+        $response->getBody()->write($xml);
+
+        return $response->withHeader('Content-Type', 'application/rss+xml; charset=UTF-8');
     }
 
     private function esc(string $value): string
