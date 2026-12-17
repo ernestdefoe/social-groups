@@ -4,6 +4,7 @@ import Button from 'flarum/common/components/Button';
 import Switch from 'flarum/common/components/Switch';
 import Stream from 'flarum/common/utils/Stream';
 import ImageUploadButton from './ImageUploadButton';
+import TransferOwnershipModal from './TransferOwnershipModal';
 
 const PRESET_COLORS = ['#4A90E2', '#7b5ea7', '#e2574a', '#e2a24a', '#4ae28a', '#e24a8a'];
 
@@ -199,6 +200,17 @@ export default class EditGroupModal extends Modal {
           },
           app.translator.trans('ernestdefoe-social-groups.forum.edit_modal.submit')
         ),
+        group.attribute('isCreator') || app.session.user?.isAdmin()
+          ? m(
+              Button,
+              {
+                class: 'Button EditGroupModal-transfer',
+                icon: 'fa-solid fa-crown',
+                onclick: () => app.modal.show(TransferOwnershipModal, { group }),
+              },
+              app.translator.trans('ernestdefoe-social-groups.forum.transfer.open')
+            )
+          : null,
         m(
           Button,
           {

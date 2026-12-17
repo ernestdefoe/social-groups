@@ -901,11 +901,89 @@
 .EditGroupModal {
   &-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.75rem;
     justify-content: space-between;
     margin-top: 0.5rem;
 
-    .Button { flex: 1; }
+    .Button { flex: 1 1 9rem; min-width: 0; }
+  }
+}
+
+// ============================================================
+// TransferOwnershipModal
+// ============================================================
+
+.TransferOwnershipModal {
+  &-intro, &-keeps, &-empty { color: var(--text-color); }
+  &-empty { color: var(--muted-color); margin: 0.5rem 0 0; }
+
+  &-results {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    max-height: 18rem;
+    overflow-y: auto;
+  }
+
+  &-member, &-chosen {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  &-member {
+    width: 100%;
+    padding: 0.45rem 0.6rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-color);
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+
+    &:hover, &:focus-visible { background: var(--control-bg); color: var(--control-color); }
+  }
+
+  &-avatar {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--control-bg);
+    color: var(--control-color);
+    font-weight: 600;
+    font-size: 0.8rem;
+  }
+
+  &-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  &-role {
+    flex: none;
+    font-size: 0.75rem;
+    color: var(--muted-color);
+  }
+
+  &-chosen {
+    padding: 0.5rem 0.6rem;
+    border-radius: 8px;
+    background: var(--control-bg);
+    color: var(--control-color);
+
+    .Button--link { flex: none; }
   }
 }
 

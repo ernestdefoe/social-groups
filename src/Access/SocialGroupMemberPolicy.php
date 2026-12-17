@@ -36,6 +36,18 @@ class SocialGroupMemberPolicy extends AbstractPolicy
             : $this->deny();
     }
 
+    /**
+     * Making this member the group's owner: only its owner or a forum admin.
+     */
+    public function transfer(User $actor, SocialGroupMember $member): ?string
+    {
+        $group = $member->group;
+
+        return $group !== null && ($this->access->isOwner($actor, $group) || $actor->isAdmin())
+            ? $this->allow()
+            : $this->deny();
+    }
+
     public function mute(User $actor, SocialGroupMember $member): ?string
     {
         return $this->delete($actor, $member);

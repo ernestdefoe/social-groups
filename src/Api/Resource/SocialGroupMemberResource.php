@@ -6,12 +6,14 @@ use Carbon\Carbon;
 use ErnestDefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
 use ErnestDefoe\SocialGroups\Model\SocialGroup;
 use ErnestDefoe\SocialGroups\Model\SocialGroupMember;
+use ErnestDefoe\SocialGroups\Service\Group\GroupOwnership;
 use Flarum\Api\Context;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;
 use Flarum\Api\Schema;
 use Flarum\Http\RequestUtil;
 use Flarum\User\Exception\PermissionDeniedException;
+use Flarum\User\User;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Builder;
 use Tobyz\JsonApiServer\Context as BaseContext;
@@ -101,6 +103,13 @@ class SocialGroupMemberResource extends AbstractDatabaseResource
                 ->can('demote')
                 ->action(fn (Context $context) => $this->setRole($context->model, 'member')),
 
+            /** Make this member the owner; the old owner stays on as a moderator. */
+            Endpoint\Endpoint::make('social-group-members.transfer')
+                ->route('POST', '/{id}/transfer')
+                ->authenticated()
+                ->can('transfer')
+                ->action(fn (Context $context) => $this->transfer($context->model)),
+
             /** Mute: the member keeps reading but cannot post. */
             Endpoint\Endpoint::make('social-group-members.mute')
                 ->route('POST', '/{id}/mute')
@@ -126,6 +135,10 @@ class SocialGroupMemberResource extends AbstractDatabaseResource
                 ->property('user_id'),
 
             Schema\Str::make('role'),
+
+            /** Suspended from the forum (flarum/suspend): such a member can't be made the owner. */
+            Schema\Boolean::make('suspended')
+                ->get(fn (SocialGroupMember $m) => $this->suspended($m->user)),
 
             Schema\Str::make('displayName')
                 ->get(fn (SocialGroupMember $m) => $m->user->display_name ?? ''),
@@ -208,6 +221,43 @@ class SocialGroupMemberResource extends AbstractDatabaseResource
         }
 
         return $member;
+    }
+
+    /**
+     * Only to someone who can run the group: an active member, not muted,
+     * not suspended from the forum, and not already its owner.
+     */
+    private function transfer(SocialGroupMember $member): SocialGroupMember
+    {
+        $this->assertActive($member);
+
+        $group = $member->group;
+        $user = $member->user;
+        if ($group === null || $user === null) {
+            throw new BadRequestException($this->error('not_active_member'));
+        }
+        if ($member->role === 'creator' || (int) $group->user_id === (int) $member->user_id) {
+            throw new BadRequestException($this->error('already_owner'));
+        }
+        if ($member->muted_at !== null) {
+            throw new BadRequestException($this->error('transfer_muted'));
+        }
+        if ($this->suspended($user)) {
+            throw new BadRequestException($this->error('transfer_suspended'));
+        }
+
+        $this->container->make(GroupOwnership::class)->transfer($group, $member);
+        $this->access()->flush();
+
+        return $member->refresh();
+    }
+
+    /** flarum/suspend's column; absent (null) without that extension. */
+    private function suspended(?User $user): bool
+    {
+        $until = $user?->getAttribute('suspended_until');
+
+        return $until !== null && Carbon::parse($until)->isFuture();
     }
 
     private function assertActive(SocialGroupMember $member): void

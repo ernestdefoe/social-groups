@@ -50,6 +50,21 @@ ernestdefoe-social-groups:
       submit: Create Group
       name_required: Group name is required.
 
+    transfer:
+      open: Transfer ownership
+      title: Transfer ownership
+      intro: "Choose a member of {name} to become its owner."
+      search_label: Member
+      search_placeholder: Start typing a username
+      no_match: No member matches. Only current members who aren't muted or suspended can become the owner.
+      load_error: Members could not be loaded. Try again.
+      moderator: Moderator
+      change: Change
+      keeps: "{member} will own {name}. You'll stay on as a moderator: you can still post and moderate, but only the new owner can edit or delete it, appoint moderators or transfer it again."
+      confirm_label: "Type {name} to confirm"
+      submit: Transfer ownership
+      done: "{member} now owns {name}."
+      failed: Ownership could not be transferred.
     edit_modal:
       title: Edit Group
       submit: Save Changes
@@ -397,6 +412,9 @@ ernestdefoe-social-groups:
       unexpected: An unexpected error occurred.
       request_not_pending: This join request has already been handled.
       not_active_member: That user is not an active member of this group.
+      already_owner: That member already owns this group.
+      transfer_muted: A muted member can't become the owner. Unmute them first.
+      transfer_suspended: A member who is suspended from the forum can't become the owner.
       cannot_promote_creator: The group creator already has full permissions.
       cannot_demote_creator: The group creator cannot be demoted.
       group_not_found: Group not found.
