@@ -31,6 +31,8 @@ trait CommitsForFulltext
 
         $db = $this->database();
         foreach ([
+            'notifications' => ['type', 'like', 'socialGroup%'],
+            'social_group_articles' => ['id', '>', 0],
             'social_group_post_reactions' => ['post_id', '>', 0],
             'social_group_posts' => ['id', '>', 0],
             'social_group_discussions' => ['id', '>', 0],
@@ -40,7 +42,7 @@ trait CommitsForFulltext
             'group_permission' => ['group_id', 5],
             'groups' => ['id', 5],
             'users' => ['id', '>', 1],
-            'settings' => ['key', 'ernestdefoe-social-groups.global_search'],
+            'settings' => ['key', 'like', 'ernestdefoe-social-groups.%'],
         ] as $table => $where) {
             $db->table($table)->where(...$where)->delete();
         }

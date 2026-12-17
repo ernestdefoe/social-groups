@@ -27,6 +27,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class SocialGroupPost extends AbstractModel
 {
+    /** Posts in a blog article that is not live stay out of every query. */
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new Scope\HidesUnpublishedArticles('discussion_id'));
+    }
+
     protected $table = 'social_group_posts';
 
     /**

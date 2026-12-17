@@ -4,7 +4,10 @@ namespace ErnestDefoe\SocialGroups\Api\Resource;
 
 use ErnestDefoe\SocialGroups\Access\GroupAccess;
 use ErnestDefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
+use Carbon\Carbon;
+use ErnestDefoe\SocialGroups\Blog\BlogSettings;
 use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroupArticle;
 use ErnestDefoe\SocialGroups\Search\GlobalSearch;
 use ErnestDefoe\SocialGroups\Service\Group\GroupImages;
 use ErnestDefoe\SocialGroups\Service\Group\Memberships;
@@ -78,12 +81,18 @@ class SocialGroupResource extends AbstractDatabaseResource
 
         $this->access()->scopeVisible($query, $actor);
         $this->loadActorCounts($query, $context);
+        $query->withCount(['articles as live_article_count' => fn (Builder $q) => $q->where(fn (Builder $live) => $live
+            ->where('status', SocialGroupArticle::PUBLISHED)
+            ->orWhere(fn (Builder $due) => $due->where('status', SocialGroupArticle::SCHEDULED)->where('publish_at', '<=', Carbon::now())))]);
 
         /*
          * `searchTerm`, not `filter[q]` or `q`: core's filters() is final and
          * throws, and JSON:API refuses all-lowercase parameter names.
          */
         $params = $context->request->getQueryParams();
+        if (isset($params['kind']) && in_array($params['kind'], SocialGroup::KINDS, true)) {
+            $query->where('social_groups.kind', $params['kind']);
+        }
         if (isset($params[GlobalSearch::PARAM])) {
             $this->container->make(GlobalSearch::class)->groups($query, (string) $params[GlobalSearch::PARAM]);
         }
@@ -184,6 +193,47 @@ class SocialGroupResource extends AbstractDatabaseResource
             Schema\Str::make('bannerUrl')
                 ->nullable()
                 ->get(fn (SocialGroup $group) => $this->assetUrl()->resolve($group->banner_url)),
+
+            /**
+             * `group` or `blog`. Switching never deletes or converts
+             * anything: a blog's articles and a group's posts stay where they
+             * are; the kind decides what new content is. Becoming a blog needs
+             * the forum's "Allow blogs" and stays within its blogs-per-member
+             * limit (forum staff are exempt from both).
+             */
+            Schema\Str::make('kind')
+                ->get(fn (SocialGroup $group) => $group->kind ?: 'group')
+                ->writable()
+                ->in(SocialGroup::KINDS)
+                ->set(function (SocialGroup $group, string $value, Context $context) {
+                    if ($value === 'blog' && ! $group->isBlog()) {
+                        $this->assertMayBecomeBlog($group, $context);
+                    }
+                    $group->kind = $value;
+                }),
+
+            Schema\Str::make('tagline')
+                ->nullable()
+                ->writable()
+                ->maxLength(150),
+
+            /** Who publishes on a blog: editors, all followers, or followers with an editor's approval. */
+            Schema\Str::make('publishMode')
+                ->property('publish_mode')
+                ->get(fn (SocialGroup $group) => $group->publish_mode ?: 'editors')
+                ->writable()
+                ->in(SocialGroup::PUBLISH_MODES),
+
+            Schema\Boolean::make('commentsDefault')
+                ->property('comments_default')
+                ->writable(),
+
+            Schema\Boolean::make('canWriteArticle')
+                ->get(fn (SocialGroup $group, Context $context) => $this->access()->canWriteArticle($context->getActor(), $group)),
+
+            /** Live articles, for directory cards; counted in the listing's own query. */
+            Schema\Integer::make('articleCount')
+                ->get(fn (SocialGroup $group) => (int) ($group->live_article_count ?? 0)),
 
             Schema\Boolean::make('isPrivate')
                 ->property('is_private')
@@ -343,6 +393,34 @@ class SocialGroupResource extends AbstractDatabaseResource
         $change($this->container->make(Memberships::class));
 
         return $this->withActorCounts($context->model->refresh(), $context);
+    }
+
+    /**
+     * Before a group becomes a blog, new or switched: the forum allows
+     * blogs, and its owner stays within the blogs-per-member limit.
+     */
+    private function assertMayBecomeBlog(SocialGroup $group, Context $context): void
+    {
+        $actor = $context->getActor();
+        if ($this->access()->isPrivileged($actor)) {
+            return;
+        }
+
+        $blogs = $this->container->make(BlogSettings::class);
+        if (! $blogs->allowed()) {
+            throw new BadRequestException($this->translator()->trans('ernestdefoe-social-groups.lib.errors.blogs_disabled'));
+        }
+
+        $limit = $blogs->perMember();
+        $owner = $group->exists ? (int) $group->user_id : (int) $actor->id;
+        if ($limit > 0) {
+            $owned = SocialGroup::query()->where('user_id', $owner)->where('kind', 'blog')
+                ->when($group->exists, fn ($q) => $q->whereKeyNot($group->getKey()))
+                ->count();
+            if ($owned >= $limit) {
+                throw new BadRequestException($this->translator()->trans('ernestdefoe-social-groups.lib.errors.blog_limit', ['count' => $limit]));
+            }
+        }
     }
 
     private function bodyName(BaseContext $context): ?string

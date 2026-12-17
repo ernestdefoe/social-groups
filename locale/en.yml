@@ -261,6 +261,11 @@ ernestdefoe-social-groups:
     shared_from: "Shared from {name}"
     shared_title: "Shared: {title}"
     errors:
+      article_title_required: An article needs a title.
+      article_status_invalid: That isn't a status an article can have.
+      article_schedule_needs_time: Pick the date and time to publish it.
+      blogs_disabled: Blogs aren't turned on for this forum.
+      blog_limit: "You can own {count, plural, one {one blog} other {# blogs}} on this forum."
       unexpected: An unexpected error occurred.
       request_not_pending: This join request has already been handled.
       not_active_member: That user is not an active member of this group.

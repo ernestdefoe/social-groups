@@ -19,6 +19,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $membership_type  open | approval | invite
  * @property bool $is_featured
  * @property string|null $exclusive_set  groups sharing one allow one membership between them
+ * @property string $kind  group | blog
+ * @property string $publish_mode  editors | members | members_review (blogs)
+ * @property bool $comments_default  whether a blog's new articles take comments
+ * @property string|null $tagline
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  * @property-read int|null $actor_is_pending
@@ -42,7 +46,17 @@ class SocialGroup extends AbstractModel
     protected $casts = [
         'is_private' => 'boolean',
         'is_featured' => 'boolean',
+        'comments_default' => 'boolean',
     ];
+
+    public const KINDS = ['group', 'blog'];
+
+    public const PUBLISH_MODES = ['editors', 'members', 'members_review'];
+
+    public function isBlog(): bool
+    {
+        return $this->kind === 'blog';
+    }
 
     /**
      * The colour is spliced into inline styles wherever a group is shown, so
@@ -58,6 +72,12 @@ class SocialGroup extends AbstractModel
     public function joinRequests(): HasMany
     {
         return $this->hasMany(SocialGroupJoinRequest::class, 'group_id');
+    }
+
+    /** @return HasMany<SocialGroupArticle, $this> */
+    public function articles(): HasMany
+    {
+        return $this->hasMany(SocialGroupArticle::class, 'group_id');
     }
 
     /** @return HasMany<SocialGroupMember, $this> */
@@ -80,12 +100,12 @@ class SocialGroup extends AbstractModel
     }
 
     /**
-     * A unique, readable slug in one query. Cyrillic is mapped BGN/PCGN first
+     * A readable slug, before any check that it is free. Cyrillic is mapped BGN/PCGN first
      * (ICU alone turns Я into AA), other scripts go through ICU, a name with
      * nothing Latin left falls back to a short hash, and a pure-digit slug gets
      * a "g-" prefix so it can never be mistaken for an id.
      */
-    public static function createSlug(string $name): string
+    public static function baseSlug(string $name): string
     {
         static $cyrillicMap = [
             'А' => 'A',  'Б' => 'B',  'В' => 'V',  'Г' => 'G',  'Д' => 'D',
@@ -123,7 +143,13 @@ class SocialGroup extends AbstractModel
             $slug = 'g-'.$slug;
         }
 
-        $base = $slug;
+        return $slug;
+    }
+
+    /** A unique group slug: baseSlug(), then "-2", "-3"… past those taken, in one query. */
+    public static function createSlug(string $name): string
+    {
+        $base = static::baseSlug($name);
 
         $taken = static::where('slug', $base)
             ->orWhere('slug', 'like', $base.'-%')

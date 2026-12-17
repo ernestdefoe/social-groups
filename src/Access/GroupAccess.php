@@ -2,7 +2,9 @@
 
 namespace ErnestDefoe\SocialGroups\Access;
 
+use ErnestDefoe\SocialGroups\Blog\BlogSettings;
 use ErnestDefoe\SocialGroups\Model\SocialGroup;
+use ErnestDefoe\SocialGroups\Model\SocialGroupArticle;
 use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
 use ErnestDefoe\SocialGroups\Model\SocialGroupMember;
 use Flarum\User\User;
@@ -22,7 +24,7 @@ class GroupAccess
     /** @var WeakMap<User, array<int, array{role: string, muted: bool, set: ?string, name: string}>> */
     private WeakMap $memberships;
 
-    public function __construct()
+    public function __construct(protected BlogSettings $blogs)
     {
         $this->memberships = new WeakMap();
     }
@@ -173,6 +175,67 @@ class GroupAccess
         return $discussion->is_gallery
             ? $this->isManager($actor, $group)
             : $this->canDeleteContent($actor, $group, (int) $discussion->user_id);
+    }
+
+    /**
+     * Starting an article. Editors (the owner, the blog's moderators, and
+     * forum staff) always can; other members only when the blog lets all
+     * followers write, and only while they may post at all (not muted).
+     */
+    public function canWriteArticle(User $actor, SocialGroup $group): bool
+    {
+        if (! $group->isBlog() || ! $actor->exists) {
+            return false;
+        }
+
+        return $this->isManager($actor, $group)
+            || ($group->publish_mode !== 'editors' && $this->canPost($actor, $group));
+    }
+
+    /**
+     * Making an article live (now or on a schedule) without an editor's
+     * approval.
+     */
+    public function canPublishArticle(User $actor, SocialGroup $group): bool
+    {
+        return $this->isManager($actor, $group)
+            || ($group->publish_mode === 'members' && $this->canPost($actor, $group));
+    }
+
+    /**
+     * Changing an article: its editors, its author while still able to post,
+     * and, where the admin allows it in an "all followers" blog, any
+     * follower who can post.
+     */
+    public function canEditArticle(User $actor, SocialGroup $group, SocialGroupArticle $article, int $authorId): bool
+    {
+        if (! $actor->exists) {
+            return false;
+        }
+        if ($this->isManager($actor, $group)) {
+            return true;
+        }
+        if (! $this->canPost($actor, $group)) {
+            return false;
+        }
+
+        return (int) $actor->id === $authorId
+            || ($group->publish_mode !== 'editors' && $this->blogs->membersEditOthers());
+    }
+
+    /**
+     * 🚨 Reading an article: everyone who can see the blog once it is live;
+     * before that only its author and the blog's editors.
+     */
+    public function canReadArticle(User $actor, SocialGroup $group, SocialGroupArticle $article, int $authorId): bool
+    {
+        if (! $this->canSee($actor, $group)) {
+            return false;
+        }
+
+        return $article->isLive()
+            || ($actor->exists && (int) $actor->id === $authorId)
+            || $this->isManager($actor, $group);
     }
 
     /**

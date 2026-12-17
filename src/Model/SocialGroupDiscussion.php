@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property-read User|null $lastPostedUser
  * @property-read SocialGroupDiscussion|null $sharedFromDiscussion
  * @property-read SgPoll|null $poll
+ * @property-read SocialGroupArticle|null $article
  */
 class SocialGroupDiscussion extends AbstractModel
 {
@@ -53,6 +54,22 @@ class SocialGroupDiscussion extends AbstractModel
         'has_heading' => 'boolean',
         'last_posted_at' => 'datetime',
     ];
+
+    /** Blog articles that are not live stay out of every query for threads. */
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new Scope\HidesUnpublishedArticles('id'));
+    }
+
+    /**
+     * The article this thread carries, on a blog.
+     *
+     * @return HasOne<SocialGroupArticle, $this>
+     */
+    public function article(): HasOne
+    {
+        return $this->hasOne(SocialGroupArticle::class, 'discussion_id');
+    }
 
     /** @return BelongsTo<SocialGroup, $this> */
     public function group(): BelongsTo

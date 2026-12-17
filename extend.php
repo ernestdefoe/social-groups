@@ -14,6 +14,7 @@ use ErnestDefoe\SocialGroups\Api\Controller\ListGroupMediaController;
 use ErnestDefoe\SocialGroups\Api\Controller\Post\TypingStatusController;
 use ErnestDefoe\SocialGroups\Api\Controller\StoreGroupMediaPostController;
 use ErnestDefoe\SocialGroups\Api\ForumMarkupFields;
+use ErnestDefoe\SocialGroups\Api\Resource\SocialGroupArticleResource;
 use ErnestDefoe\SocialGroups\Api\Resource\SocialGroupDiscussionResource;
 use ErnestDefoe\SocialGroups\Api\Resource\SocialGroupJoinRequestResource;
 use ErnestDefoe\SocialGroups\Api\Resource\SocialGroupMemberResource;
@@ -21,6 +22,7 @@ use ErnestDefoe\SocialGroups\Api\Resource\SocialGroupPostResource;
 use ErnestDefoe\SocialGroups\Api\Resource\SocialGroupResource;
 use ErnestDefoe\SocialGroups\Api\Resource\UserResourceFields;
 use ErnestDefoe\SocialGroups\Api\ThrottleGroupWrites;
+use ErnestDefoe\SocialGroups\Console\PublishScheduledArticles;
 use ErnestDefoe\SocialGroups\Event\SocialGroupPostWasCreated;
 use ErnestDefoe\SocialGroups\Feed\PostedBeforeFilter;
 use ErnestDefoe\SocialGroups\Listener\BroadcastGroupPost;
@@ -31,6 +33,7 @@ use ErnestDefoe\SocialGroups\Model\SocialGroupMember;
 use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
 use ErnestDefoe\SocialGroups\Notification\OnlyThoseWhoCanSeeTheGroup;
 use ErnestDefoe\SocialGroups\Notification\SocialGroupJoinRequestBlueprint;
+use ErnestDefoe\SocialGroups\Notification\SocialGroupNewArticleBlueprint;
 use ErnestDefoe\SocialGroups\Notification\SocialGroupNewPostBlueprint;
 use ErnestDefoe\SocialGroups\Notification\SocialGroupNewReplyBlueprint;
 use ErnestDefoe\SocialGroups\Seo\ErnestdefoeSeoGroupPage;
@@ -41,6 +44,7 @@ use Flarum\Api\Resource\ForumResource;
 use Flarum\Api\Resource\UserResource;
 use Flarum\Discussion\Search\DiscussionSearcher;
 use Flarum\Extend;
+use Illuminate\Console\Scheduling\Event as ScheduledEvent;
 use Flarum\Frontend\Document;
 use Flarum\Http\RequestUtil;
 use Flarum\Search\Database\DatabaseSearchDriver;
@@ -55,6 +59,11 @@ return [
         ->route('/groups/{slug}', 'ernestdefoe-social-groups.show', GroupPageContent::class)
         ->route('/groups/{slug}/d/{discussionId}', 'ernestdefoe-social-groups.discussion', GroupPageContent::class)
         ->route('/home-feed', 'ernestdefoe-social-groups.home')
+        // Blogs. An article slug is [a-z0-9-] only, so /blogs/{slug}/feed.rss is never an article; "new" is reserved for /new/edit.
+        ->route('/blogs', 'ernestdefoe-social-groups.blogs', GroupPageContent::class)
+        ->route('/blogs/{slug}', 'ernestdefoe-social-groups.blog', GroupPageContent::class)
+        ->route('/blogs/{slug}/{article:[a-z0-9-]+}', 'ernestdefoe-social-groups.article', GroupPageContent::class)
+        ->route('/blogs/{slug}/{article:[a-z0-9-]+}/edit', 'ernestdefoe-social-groups.article.edit', GroupPageContent::class)
         ->content(function (Document $document, ServerRequestInterface $request) {
             $document->payload['canCreateSocialGroup'] = RequestUtil::getActor($request)->can('ernestdefoe-social-groups.create');
         }),
@@ -105,6 +114,14 @@ return [
     new Extend\ApiResource(SocialGroupPostResource::class),
     new Extend\ApiResource(SocialGroupMemberResource::class),
     new Extend\ApiResource(SocialGroupJoinRequestResource::class),
+    new Extend\ApiResource(SocialGroupArticleResource::class),
+
+    // Scheduled articles go live at their time (they are readable from then without it); this marks them and tells followers.
+    (new Extend\Console())
+        ->command(PublishScheduledArticles::class)
+        ->schedule(PublishScheduledArticles::class, function (ScheduledEvent $event): void {
+            $event->everyMinute()->withoutOverlapping();
+        }),
 
     (new Extend\Policy())
         ->modelPolicy(SocialGroup::class, SocialGroupPolicy::class)
@@ -117,6 +134,7 @@ return [
         ->type(SocialGroupNewPostBlueprint::class, ['alert'])
         ->type(SocialGroupNewReplyBlueprint::class, ['alert'])
         ->type(SocialGroupJoinRequestBlueprint::class, ['alert'])
+        ->type(SocialGroupNewArticleBlueprint::class, ['alert'])
         ->beforeSending(OnlyThoseWhoCanSeeTheGroup::class),
 
     (new Extend\ServiceProvider())
@@ -143,6 +161,10 @@ return [
     (new Extend\Settings())
         ->default('ernestdefoe-social-groups.global_search', false)
         ->serializeToForum('socialGroupsGlobalSearch', 'ernestdefoe-social-groups.global_search', 'boolval')
+        ->default('ernestdefoe-social-groups.allow_blogs', false)
+        ->default('ernestdefoe-social-groups.blogs_per_member', 1)
+        ->default('ernestdefoe-social-groups.members_edit_articles', false)
+        ->serializeToForum('socialGroupsBlogs', 'ernestdefoe-social-groups.allow_blogs', 'boolval')
         ->default('ernestdefoe-social-groups.home_feed', false)
         ->serializeToForum('socialGroupsHomeFeed', 'ernestdefoe-social-groups.home_feed', 'boolval'),
 

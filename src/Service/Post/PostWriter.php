@@ -5,6 +5,7 @@ namespace ErnestDefoe\SocialGroups\Service\Post;
 use Carbon\Carbon;
 use ErnestDefoe\SocialGroups\Access\GroupAccess;
 use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
+use ErnestDefoe\SocialGroups\Model\Scope\HidesUnpublishedArticles;
 use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
 use ErnestDefoe\SocialGroups\Model\SocialGroupPostReaction;
 use ErnestDefoe\SocialGroups\Service\Discussion\DiscussionCreator;
@@ -106,7 +107,8 @@ class PostWriter
      */
     public function deleteThreadPosts(int $discussionId): void
     {
-        $this->purge(SocialGroupPost::query()->where('discussion_id', $discussionId)->pluck('id')->all());
+        /* A draft article's posts too: the article scope must not keep them alive. */
+        $this->purge(SocialGroupPost::query()->withoutGlobalScope(HidesUnpublishedArticles::class)->where('discussion_id', $discussionId)->pluck('id')->all());
     }
 
     /**
@@ -119,7 +121,7 @@ class PostWriter
         }
 
         SocialGroupPostReaction::query()->whereIn('post_id', $postIds)->delete();
-        SocialGroupPost::query()->whereIn('id', array_values(array_diff($postIds, [$keep])))->delete();
+        SocialGroupPost::query()->withoutGlobalScope(HidesUnpublishedArticles::class)->whereIn('id', array_values(array_diff($postIds, [$keep])))->delete();
     }
 
     public function deleted(int $discussionId, int $count): void
