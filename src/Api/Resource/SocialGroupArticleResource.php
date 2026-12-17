@@ -112,7 +112,6 @@ class SocialGroupArticleResource extends AbstractDatabaseResource
             }
         }
 
-
         /* Pinned first, then newest live (or newest written, for the other views). */
         $grammar = $query->getQuery()->getGrammar();
         $query->with(['group', 'discussion'])
