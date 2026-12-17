@@ -3,8 +3,8 @@
 namespace ErnestDefoe\SocialGroups\Service\Group;
 
 use Carbon\Carbon;
-use ErnestDefoe\SocialGroups\Model\SocialGroup;
 use ErnestDefoe\SocialGroups\Model\Scope\HidesUnpublishedArticles;
+use ErnestDefoe\SocialGroups\Model\SocialGroup;
 use ErnestDefoe\SocialGroups\Model\SocialGroupPost;
 use ErnestDefoe\SocialGroups\Model\SocialGroupPostReaction;
 use Illuminate\Database\Eloquent\Builder;
