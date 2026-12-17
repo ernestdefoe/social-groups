@@ -100,7 +100,10 @@ export default class TransferOwnershipModal extends FormModal<TransferAttrs> {
                     'li',
                     { key: member.id() },
                     m('button.TransferOwnershipModal-member', { type: 'button', onclick: () => this.choose(member) }, [
-                      Avatar({ displayName: member.attribute('displayName'), avatarUrl: member.attribute('avatarUrl') }, 'TransferOwnershipModal-avatar'),
+                      Avatar(
+                        { displayName: member.attribute('displayName'), avatarUrl: member.attribute('avatarUrl') },
+                        'TransferOwnershipModal-avatar'
+                      ),
                       m('span.TransferOwnershipModal-name', member.attribute('displayName')),
                       member.attribute('role') === 'moderator' ? m('span.TransferOwnershipModal-role', t('moderator')) : null,
                     ])
