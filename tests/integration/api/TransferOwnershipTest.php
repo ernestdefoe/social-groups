@@ -158,6 +158,7 @@ class TransferOwnershipTest extends TestCase
         try {
             $db->transaction(function () use ($ownership, $group, $member) {
                 $ownership->transfer($group(), $member());
+
                 throw new \RuntimeException('rolled back');
             });
         } catch (\RuntimeException) {
