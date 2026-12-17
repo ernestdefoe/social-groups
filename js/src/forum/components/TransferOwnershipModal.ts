@@ -116,7 +116,7 @@ export default class TransferOwnershipModal extends FormModal<TransferAttrs> {
   chosenRow() {
     const member = this.chosen;
 
-    return m('.Form-group.TransferOwnershipModal-chosen', [
+    return m('.TransferOwnershipModal-chosen', [
       Avatar({ displayName: member.attribute('displayName'), avatarUrl: member.attribute('avatarUrl') }, 'TransferOwnershipModal-avatar'),
       m('span.TransferOwnershipModal-name', member.attribute('displayName')),
       m(Button, { className: 'Button Button--link', type: 'button', onclick: () => this.choose(null) }, t('change')),

@@ -200,17 +200,6 @@ export default class EditGroupModal extends Modal {
           },
           app.translator.trans('ernestdefoe-social-groups.forum.edit_modal.submit')
         ),
-        group.attribute('isCreator') || app.session.user?.isAdmin()
-          ? m(
-              Button,
-              {
-                class: 'Button EditGroupModal-transfer',
-                icon: 'fa-solid fa-crown',
-                onclick: () => app.modal.show(TransferOwnershipModal, { group }),
-              },
-              app.translator.trans('ernestdefoe-social-groups.forum.transfer.open')
-            )
-          : null,
         m(
           Button,
           {
@@ -221,6 +210,22 @@ export default class EditGroupModal extends Modal {
           app.translator.trans('ernestdefoe-social-groups.forum.group.delete')
         ),
       ]),
+
+      // Handing the group to another member: its owner and forum admins only.
+      group.attribute('isCreator') || app.session.user?.isAdmin()
+        ? m(
+            'div.EditGroupModal-owner',
+            m(
+              Button,
+              {
+                class: 'Button Button--link EditGroupModal-transfer',
+                icon: 'fa-solid fa-crown',
+                onclick: () => app.modal.show(TransferOwnershipModal, { group }),
+              },
+              app.translator.trans('ernestdefoe-social-groups.forum.transfer.open')
+            )
+          )
+        : null,
     ]);
   }
 
