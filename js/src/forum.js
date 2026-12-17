@@ -33,6 +33,11 @@ app.initializers.add(
         icon: 'fa-solid fa-reply',
         label: app.translator.trans('ernestdefoe-social-groups.forum.settings.notify_social_group_new_reply_label'),
       });
+      items.add('socialGroupNewArticle', {
+        name: 'socialGroupNewArticle',
+        icon: 'fa-solid fa-feather',
+        label: app.translator.trans('ernestdefoe-social-groups.forum.settings.notify_social_group_new_article_label'),
+      });
       items.add('socialGroupJoinRequest', {
         name: 'socialGroupJoinRequest',
         icon: 'fa-solid fa-user-plus',
@@ -143,6 +148,17 @@ app.initializers.add(
 
     // ── Sidebar navigation link ────────────────────────────────────────────────
     flarumExtend(IndexSidebar.prototype, 'navItems', function (items) {
+      if (app.forum.attribute('socialGroupsBlogs')) {
+        items.add(
+          'sg-blogs',
+          m(
+            LinkButton,
+            { href: app.route('ernestdefoe-social-groups.blogs'), icon: 'fa-solid fa-feather' },
+            app.translator.trans('ernestdefoe-social-groups.forum.blogs.title')
+          ),
+          85
+        );
+      }
       if (app.forum.attribute('socialGroupsHomeFeed')) {
         items.add(
           'sg-home',

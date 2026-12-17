@@ -8,6 +8,8 @@ import ImageUploadButton from './ImageUploadButton';
 
 const PRESET_COLORS = ['#4A90E2', '#7b5ea7', '#e2574a', '#e2a24a', '#4ae28a', '#e24a8a'];
 
+const t = (key, params) => app.translator.trans(`ernestdefoe-social-groups.forum.blogs.${key}`, params);
+
 export default class CreateGroupModal extends Modal {
   oninit(vnode) {
     super.oninit(vnode);
@@ -16,6 +18,8 @@ export default class CreateGroupModal extends Modal {
     this.color = Stream(PRESET_COLORS[0]);
     this.isPrivate = Stream(false);
     this.membershipType = Stream('open');
+    this.kind = Stream(this.attrs.kind === 'blog' ? 'blog' : 'group');
+    this.tagline = Stream('');
     this.submitting = false;
     this.errors = {};
 
@@ -38,8 +42,35 @@ export default class CreateGroupModal extends Modal {
     return app.translator.trans('ernestdefoe-social-groups.forum.create_modal.title');
   }
 
+  /** Blogs are offered while the forum allows them (forum staff always). */
+  blogsOffered() {
+    return !!(app.forum.attribute('socialGroupsBlogs') || app.session.user?.isAdmin());
+  }
+
+  kindChoice() {
+    const choice = (kind, icon) =>
+      m('label.SGKindChoice', { className: this.kind() === kind ? 'is-selected' : '' }, [
+        m('input', { type: 'radio', name: 'sg-kind', checked: this.kind() === kind, onchange: () => this.kind(kind) }),
+        m('i', { className: icon, 'aria-hidden': 'true' }),
+        m('strong', t(`kind_${kind}`)),
+        m('span', t(`kind_${kind}_help`)),
+      ]);
+
+    return m('fieldset.Form-group.SGKindChoices', [
+      m('legend', t('kind_label')),
+      m('.SGKindChoices-row', [choice('group', 'fa-solid fa-users'), choice('blog', 'fa-solid fa-feather')]),
+    ]);
+  }
+
   content() {
     return m('div.Modal-body', [
+      this.blogsOffered() ? this.kindChoice() : null,
+      this.kind() === 'blog'
+        ? m('div.Form-group', [
+            m('label', { for: 'sg-tagline' }, t('tagline_label')),
+            m('input.FormControl#sg-tagline', { type: 'text', maxlength: 150, value: this.tagline(), oninput: (e) => this.tagline(e.target.value) }),
+          ])
+        : null,
       // Name
       m('div.Form-group', [
         m('label', app.translator.trans('ernestdefoe-social-groups.forum.create_modal.name_label')),
@@ -196,6 +227,7 @@ export default class CreateGroupModal extends Modal {
         color: this.color(),
         isPrivate: this.isPrivate(),
         membershipType: this.membershipType(),
+        ...(this.kind() === 'blog' ? { kind: 'blog', tagline: this.tagline().trim() || null } : {}),
       })
       .then((group) => {
         // Upload pending images after the group is created
@@ -225,10 +257,12 @@ export default class CreateGroupModal extends Modal {
       })
       .then((group) => {
         this.submitting = false;
-        if (this.attrs.onCreated) {
+        this.hide();
+        if (group.attribute('kind') === 'blog') {
+          m.route.set(app.route('ernestdefoe-social-groups.blog', { slug: group.slug() }));
+        } else if (this.attrs.onCreated) {
           this.attrs.onCreated(group);
         }
-        this.hide();
       })
       .catch((err) => {
         this.submitting = false;

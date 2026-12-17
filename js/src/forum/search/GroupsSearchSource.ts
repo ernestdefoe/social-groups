@@ -114,6 +114,9 @@ export default class GroupsSearchSource implements GlobalSearchSource {
   }
 
   threadUrl(thread: Model): string {
+    const article = thread.attribute<string | null>('articleSlug');
+    if (article) return app.route('ernestdefoe-social-groups.article', { slug: thread.attribute('groupSlug'), article });
+
     return app.route('ernestdefoe-social-groups.discussion', { slug: thread.attribute('groupSlug'), discussionId: thread.id() });
   }
 }

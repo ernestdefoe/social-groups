@@ -49,6 +49,15 @@ export default class GroupDiscussionThread extends Page {
 
     Promise.all([app.store.find('social-group-discussions', this.attrs.discussionId), loadPosts(this.attrs.discussionId)])
       .then(([thread, { posts, hasMore }]) => {
+        /* An article's thread is read on the article's page. */
+        if (thread.attribute('articleSlug') && this.constructor === GroupDiscussionThread) {
+          m.route.set(
+            app.route('ernestdefoe-social-groups.article', { slug: this.attrs.slug, article: thread.attribute('articleSlug') }),
+            {},
+            { replace: true }
+          );
+          return;
+        }
         this.thread = thread;
         this.posts = posts;
         this.hasMore = hasMore;

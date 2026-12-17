@@ -90,8 +90,9 @@ class SocialGroupResource extends AbstractDatabaseResource
          * throws, and JSON:API refuses all-lowercase parameter names.
          */
         $params = $context->request->getQueryParams();
-        if (isset($params['kind']) && in_array($params['kind'], SocialGroup::KINDS, true)) {
-            $query->where('social_groups.kind', $params['kind']);
+        /* `groupKind`, not `kind`: JSON:API refuses all-lowercase parameter names. */
+        if (isset($params['groupKind']) && in_array($params['groupKind'], SocialGroup::KINDS, true)) {
+            $query->where('social_groups.kind', $params['groupKind']);
         }
         if (isset($params[GlobalSearch::PARAM])) {
             $this->container->make(GlobalSearch::class)->groups($query, (string) $params[GlobalSearch::PARAM]);

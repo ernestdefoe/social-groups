@@ -21,7 +21,10 @@ export default class GroupFeedListItem extends Component<{ thread: Model }> {
     const user = (thread as any).user?.() as User | false | undefined;
     const slug = thread.attribute<string>('groupSlug');
     const color = thread.attribute<string | null>('groupColor') || 'var(--primary-color)';
-    const href = app.route('ernestdefoe-social-groups.discussion', { slug, discussionId: thread.id() });
+    const article = thread.attribute<string | null>('articleSlug');
+    const href = article
+      ? app.route('ernestdefoe-social-groups.article', { slug, article })
+      : app.route('ernestdefoe-social-groups.discussion', { slug, discussionId: thread.id() });
     const at = thread.attribute<string>('lastPostedAt') || thread.attribute<string>('createdAt');
     const replies = Math.max(0, (thread.attribute<number>('commentCount') || 1) - 1);
 

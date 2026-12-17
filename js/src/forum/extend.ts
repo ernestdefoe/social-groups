@@ -4,9 +4,11 @@ import SocialGroupDiscussion from './models/SocialGroupDiscussion';
 import SocialGroupPost from './models/SocialGroupPost';
 import SocialGroupMember from './models/SocialGroupMember';
 import SocialGroupJoinRequest from './models/SocialGroupJoinRequest';
+import SocialGroupArticle from './models/SocialGroupArticle';
 import SocialGroupNewPostNotification from './components/SocialGroupNewPostNotification';
 import SocialGroupNewReplyNotification from './components/SocialGroupNewReplyNotification';
 import SocialGroupJoinRequestNotification from './components/SocialGroupJoinRequestNotification';
+import SocialGroupNewArticleNotification from './components/SocialGroupNewArticleNotification';
 
 // Each page is its own chunk, fetched when the route is visited, together with
 // the shared page-styles chunk, so a visitor who never opens a group pays
@@ -24,12 +26,14 @@ export default [
     .add('social-group-discussions', SocialGroupDiscussion)
     .add('social-group-posts', SocialGroupPost)
     .add('social-group-members', SocialGroupMember)
-    .add('social-group-join-requests', SocialGroupJoinRequest),
+    .add('social-group-join-requests', SocialGroupJoinRequest)
+    .add('social-group-articles', SocialGroupArticle),
 
   new Extend.Notification()
     .add('socialGroupNewPost', SocialGroupNewPostNotification)
     .add('socialGroupNewReply', SocialGroupNewReplyNotification)
-    .add('socialGroupJoinRequest', SocialGroupJoinRequestNotification),
+    .add('socialGroupJoinRequest', SocialGroupJoinRequestNotification)
+    .add('socialGroupNewArticle', SocialGroupNewArticleNotification),
 
   new Extend.Routes()
     .add(
@@ -51,6 +55,26 @@ export default [
       'ernestdefoe-social-groups.home',
       '/home-feed',
       page(() => import('./components/HomeFeedPage'))
+    )
+    .add(
+      'ernestdefoe-social-groups.blogs',
+      '/blogs',
+      page(() => import('./components/blog/BlogsPage'))
+    )
+    .add(
+      'ernestdefoe-social-groups.blog',
+      '/blogs/:slug',
+      page(() => import('./components/blog/BlogPage'))
+    )
+    .add(
+      'ernestdefoe-social-groups.article',
+      '/blogs/:slug/:article',
+      page(() => import('./components/blog/ArticlePage'))
+    )
+    .add(
+      'ernestdefoe-social-groups.article.edit',
+      '/blogs/:slug/:article/edit',
+      page(() => import('./components/blog/ArticleEditorPage'))
     )
     .add(
       'user.socialGroups',

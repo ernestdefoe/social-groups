@@ -48,6 +48,10 @@ class DiscussionCreator
         if (! $this->access->canPost($actor, $group)) {
             throw new PermissionDeniedException();
         }
+        /* A blog takes articles (ArticleWriter); its posts from before it became one stay. */
+        if ($group->isBlog()) {
+            throw new PermissionDeniedException();
+        }
 
         $content = trim((string) ($attributes['content'] ?? ''));
         $poll = $this->polls->normalise($attributes['poll'] ?? null);

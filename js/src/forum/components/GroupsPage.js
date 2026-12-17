@@ -12,6 +12,7 @@ export default class GroupsPage extends Page {
     this.allGroups = null; // current result set from server
     this.loading = true;
     this.searchValue = m.route.param('q') || '';
+    this.kindFilter = '';
     this.error = null;
     this._searchTimer = null;
   }
@@ -38,6 +39,7 @@ export default class GroupsPage extends Page {
     const params = { 'page[limit]': 60 };
     const q = this.searchValue.trim();
     if (q) params.searchTerm = q;
+    if (this.kindFilter) params.groupKind = this.kindFilter;
 
     app.store
       .find('social-groups', params)
@@ -95,6 +97,27 @@ export default class GroupsPage extends Page {
         // Header
         m('div.GroupsPage-header', [
           m('h2', app.translator.trans('ernestdefoe-social-groups.forum.groups.title')),
+          app.forum.attribute('socialGroupsBlogs')
+            ? m(
+                '.GroupsPage-kinds[role=group]',
+                { 'aria-label': app.translator.trans('ernestdefoe-social-groups.forum.blogs.filter_label', {}, true) },
+                ['', 'group', 'blog'].map((kind) =>
+                  m(
+                    'button.GroupsPage-kind',
+                    {
+                      type: 'button',
+                      'aria-pressed': this.kindFilter === kind ? 'true' : 'false',
+                      className: this.kindFilter === kind ? 'is-active' : '',
+                      onclick: () => {
+                        this.kindFilter = kind;
+                        this.loadGroups();
+                      },
+                    },
+                    app.translator.trans(`ernestdefoe-social-groups.forum.blogs.filter_${kind || 'all'}`)
+                  )
+                )
+              )
+            : null,
           m('div.GroupsPage-actions', [
             // Search bar
             m('input.GroupsPage-search', {

@@ -6,7 +6,8 @@ use Illuminate\Database\Schema\Blueprint;
 /**
  * An article is a group thread with this row beside it: the thread carries
  * the title, the first post the body, the replies the comments. Index names
- * are left to Laravel, so two installs sharing a database never collide.
+ * are left to Laravel, so two installs sharing a database never collide,
+ * except one that would pass MySQL's 64 characters (named from the prefix).
  */
 return Migration::createTable('social_group_articles', function (Blueprint $table) {
     $table->bigIncrements('id');
@@ -27,7 +28,8 @@ return Migration::createTable('social_group_articles', function (Blueprint $tabl
     $table->timestamps();
 
     $table->unique(['group_id', 'slug']);
-    $table->index(['group_id', 'status', 'published_at']);
+    /* Its generated name is 65 characters with a 9-character prefix (MySQL allows 64): named from the prefix, so installs sharing a database still never collide. */
+    $table->index(['group_id', 'status', 'published_at'], $table->getPrefix().'sg_articles_group_status_published_index');
     $table->index(['status', 'publish_at']);
 
     $table->foreign('discussion_id')

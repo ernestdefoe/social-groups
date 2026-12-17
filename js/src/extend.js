@@ -10,6 +10,25 @@ export default [
       help: app.translator.trans('ernestdefoe-social-groups.admin.settings.global_search_help'),
     }))
     .setting(() => ({
+      setting: 'ernestdefoe-social-groups.allow_blogs',
+      type: 'boolean',
+      label: app.translator.trans('ernestdefoe-social-groups.admin.settings.allow_blogs_label'),
+      help: app.translator.trans('ernestdefoe-social-groups.admin.settings.allow_blogs_help'),
+    }))
+    .setting(() => ({
+      setting: 'ernestdefoe-social-groups.blogs_per_member',
+      type: 'number',
+      min: 0,
+      label: app.translator.trans('ernestdefoe-social-groups.admin.settings.blogs_per_member_label'),
+      help: app.translator.trans('ernestdefoe-social-groups.admin.settings.blogs_per_member_help'),
+    }))
+    .setting(() => ({
+      setting: 'ernestdefoe-social-groups.members_edit_articles',
+      type: 'boolean',
+      label: app.translator.trans('ernestdefoe-social-groups.admin.settings.members_edit_articles_label'),
+      help: app.translator.trans('ernestdefoe-social-groups.admin.settings.members_edit_articles_help'),
+    }))
+    .setting(() => ({
       setting: 'ernestdefoe-social-groups.home_feed',
       type: 'boolean',
       label: app.translator.trans('ernestdefoe-social-groups.admin.settings.home_feed_label'),

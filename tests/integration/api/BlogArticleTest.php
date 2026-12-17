@@ -216,6 +216,20 @@ class BlogArticleTest extends TestCase
     }
 
     #[Test]
+    public function a_blog_takes_articles_not_posts_and_the_directory_filters_by_kind()
+    {
+        $this->blog();
+
+        [$status] = $this->json('POST', '/api/social-group-discussions', 2, ['data' => ['type' => 'social-group-discussions', 'attributes' => ['groupId' => 1, 'content' => 'A plain post']]]);
+        $this->assertSame(403, $status);
+
+        [, $blogs] = $this->json('GET', '/api/social-groups', null, [], ['groupKind' => 'blog']);
+        $this->assertSame(['Public Open'], array_column(array_column($blogs['data'], 'attributes'), 'name'));
+        [, $groups] = $this->json('GET', '/api/social-groups', null, [], ['groupKind' => 'group']);
+        $this->assertNotContains('Public Open', array_column(array_column($groups['data'], 'attributes'), 'name'));
+    }
+
+    #[Test]
     public function slugs_are_free_in_their_blog_and_never_a_blog_path()
     {
         $a = $this->write(2, ['title' => 'New']);

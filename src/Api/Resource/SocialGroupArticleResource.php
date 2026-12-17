@@ -90,8 +90,18 @@ class SocialGroupArticleResource extends AbstractDatabaseResource
 
         $view = self::VIEWS[(string) ($params['articleView'] ?? '')] ?? null;
         $query->where('social_group_articles.group_id', $group->id);
+        $slug = isset($params['articleSlug']) && is_string($params['articleSlug']) ? $params['articleSlug'] : null;
 
-        if ($view === null) {
+        if ($slug !== null && $view === null) {
+            /* One article by its address, whatever its status, for those who may read it (the editor opens drafts this way). */
+            $query->where('social_group_articles.slug', $slug);
+            if (! $this->access()->isManager($actor, $group)) {
+                $query->where(fn (Builder $q) => $q->where('social_group_articles.status', SocialGroupArticle::PUBLISHED)
+                    ->orWhere(fn (Builder $due) => $due->where('social_group_articles.status', SocialGroupArticle::SCHEDULED)
+                        ->where('social_group_articles.publish_at', '<=', Carbon::now()))
+                    ->orWhere('social_group_articles.user_id', $actor->exists ? $actor->id : 0));
+            }
+        } elseif ($view === null) {
             $query->where(fn (Builder $q) => $q->where('social_group_articles.status', SocialGroupArticle::PUBLISHED)
                 ->orWhere(fn (Builder $due) => $due->where('social_group_articles.status', SocialGroupArticle::SCHEDULED)
                     ->where('social_group_articles.publish_at', '<=', Carbon::now())));
@@ -102,9 +112,6 @@ class SocialGroupArticleResource extends AbstractDatabaseResource
             }
         }
 
-        if (isset($params['articleSlug']) && is_string($params['articleSlug'])) {
-            $query->where('social_group_articles.slug', $params['articleSlug']);
-        }
 
         /* Pinned first, then newest live (or newest written, for the other views). */
         $grammar = $query->getQuery()->getGrammar();

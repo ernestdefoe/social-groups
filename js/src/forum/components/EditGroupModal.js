@@ -1,3 +1,4 @@
+import extractText from 'flarum/common/utils/extractText';
 import Modal from 'flarum/common/components/Modal';
 import Button from 'flarum/common/components/Button';
 import Switch from 'flarum/common/components/Switch';
@@ -5,6 +6,8 @@ import Stream from 'flarum/common/utils/Stream';
 import ImageUploadButton from './ImageUploadButton';
 
 const PRESET_COLORS = ['#4A90E2', '#7b5ea7', '#e2574a', '#e2a24a', '#4ae28a', '#e24a8a'];
+
+const tb = (key, params) => app.translator.trans(`ernestdefoe-social-groups.forum.blogs.${key}`, params);
 
 export default class EditGroupModal extends Modal {
   oninit(vnode) {
@@ -17,6 +20,10 @@ export default class EditGroupModal extends Modal {
     this.isPrivate = Stream(group.isPrivate() || false);
     this.membershipType = Stream(group.membershipType() || 'open');
     this.exclusiveSet = Stream(group.exclusiveSet() || '');
+    this.kind = Stream(group.attribute('kind') || 'group');
+    this.tagline = Stream(group.attribute('tagline') || '');
+    this.publishMode = Stream(group.attribute('publishMode') || 'editors');
+    this.commentsDefault = Stream(group.attribute('commentsDefault') !== false);
     this.submitting = false;
     this.errors = {};
     this.deleting = false;
@@ -146,6 +153,8 @@ export default class EditGroupModal extends Modal {
           ])
         : null,
 
+      this.blogSection(group),
+
       // Image uploads
       m('div.Form-group', [
         m('label', app.translator.trans('ernestdefoe-social-groups.forum.create_modal.image_label')),
@@ -213,8 +222,11 @@ export default class EditGroupModal extends Modal {
       return;
     }
 
-    this.submitting = true;
     const { group } = this.attrs;
+    const switched = this.kind() !== (group.attribute('kind') || 'group');
+    if (switched && !confirm(extractText(tb('switch_confirm')))) return;
+
+    this.submitting = true;
 
     group
       .save({
@@ -224,13 +236,64 @@ export default class EditGroupModal extends Modal {
         isPrivate: this.isPrivate(),
         membershipType: this.membershipType(),
         ...(group.canFeature() ? { exclusiveSet: this.exclusiveSet().trim() || null } : {}),
+        kind: this.kind(),
+        ...(this.kind() === 'blog'
+          ? { tagline: this.tagline().trim() || null, publishMode: this.publishMode(), commentsDefault: this.commentsDefault() }
+          : {}),
       })
-      .then(() => this.hide())
+      .then(() => {
+        this.hide();
+        if (switched) {
+          m.route.set(
+            app.route(this.kind() === 'blog' ? 'ernestdefoe-social-groups.blog' : 'ernestdefoe-social-groups.show', { slug: group.slug() })
+          );
+        }
+      })
       .catch((err) => {
         this.submitting = false;
         app.alerts.show({ type: 'error' }, errorText(err, app.translator.trans('ernestdefoe-social-groups.forum.groups.generic_error')));
         m.redraw();
       });
+  }
+
+  /**
+   * Group or blog, and a blog's own settings. Switching never deletes or
+   * converts anything: the kind only decides what new content is.
+   */
+  blogSection(group) {
+    const wasBlog = group.attribute('kind') === 'blog';
+    if (!wasBlog && !(app.forum.attribute('socialGroupsBlogs') || app.session.user?.isAdmin())) return null;
+
+    const radio = (stream, value, label, help) =>
+      m('label.SGRadio', [
+        m('input', { type: 'radio', checked: stream() === value, onchange: () => stream(value) }),
+        m('span', [m('strong', label), help ? m('span.SGRadio-help', help) : null]),
+      ]);
+
+    return m('fieldset.Form-group.SGBlogSettings', [
+      m('legend', tb('kind_label')),
+      m('.SGBlogSettings-kinds', [radio(this.kind, 'group', tb('kind_group')), radio(this.kind, 'blog', tb('kind_blog'))]),
+      this.kind() !== (group.attribute('kind') || 'group') ? m('p.helpText.SGBlogSettings-switch', tb('switch_note')) : null,
+      this.kind() === 'blog'
+        ? [
+            m('label', { for: 'sg-edit-tagline' }, tb('tagline_label')),
+            m('input.FormControl#sg-edit-tagline', {
+              type: 'text',
+              maxlength: 150,
+              value: this.tagline(),
+              oninput: (e) => this.tagline(e.target.value),
+            }),
+            m('p.SGBlogSettings-label', tb('publish_label')),
+            radio(this.publishMode, 'editors', tb('publish_editors'), tb('publish_editors_help')),
+            radio(this.publishMode, 'members', tb('publish_members'), tb('publish_members_help')),
+            radio(this.publishMode, 'members_review', tb('publish_review'), tb('publish_review_help')),
+            m('label.SGRadio', [
+              m('input', { type: 'checkbox', checked: this.commentsDefault(), onchange: (e) => this.commentsDefault(e.target.checked) }),
+              m('span', [m('strong', tb('comments_default')), m('span.SGRadio-help', tb('comments_default_help'))]),
+            ]),
+          ]
+        : null,
+    ]);
   }
 
   deleteGroup() {

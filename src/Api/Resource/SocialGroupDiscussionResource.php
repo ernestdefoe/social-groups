@@ -210,8 +210,9 @@ class SocialGroupDiscussionResource extends AbstractDatabaseResource
             /** A blog article's address and cover, where the article is loaded (search, Home feed). */
             Schema\Str::make('articleSlug')
                 ->nullable()
-                ->visible(fn (SocialGroupDiscussion $d) => $d->relationLoaded('article') && $d->article !== null)
-                ->get(fn (SocialGroupDiscussion $d) => $d->article?->slug),
+                ->get(fn (SocialGroupDiscussion $d, Context $context) => $d->relationLoaded('article')
+                    ? $d->article?->slug
+                    : $this->deferred($d, $context, fn () => $d->article?->slug)),
 
             Schema\Str::make('articleCoverUrl')
                 ->nullable()
@@ -309,6 +310,7 @@ class SocialGroupDiscussionResource extends AbstractDatabaseResource
     {
         return $this->batch()->defer($context->request, $d, [
             'group',
+            'article',
             'sharedFromDiscussion.group',
             'sharedFromDiscussion.user',
             'sharedFromDiscussion.firstPost',

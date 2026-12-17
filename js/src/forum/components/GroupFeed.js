@@ -77,7 +77,7 @@ export default class GroupFeed extends Component {
       actor && group.isMember() && group.actorIsMuted()
         ? m('.SGFeed-mutedNotice', [m('i.fa-solid.fa-volume-xmark'), ' ', app.translator.trans('ernestdefoe-social-groups.forum.group.muted_notice')])
         : null,
-      actor && group.isMember() && !group.actorIsMuted()
+      actor && group.isMember() && !group.actorIsMuted() && group.attribute('kind') !== 'blog'
         ? m(FeedComposer, { groupId: group.id(), mentions: this.mentions, onPosted: (thread) => (this.threads = [thread, ...(this.threads || [])]) })
         : null,
       m('.SGFeed-toolbar', [this.search(), this.sortSwitch()]),

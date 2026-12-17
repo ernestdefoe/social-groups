@@ -1,5 +1,6 @@
 import app from 'flarum/forum/app';
 import Page from 'flarum/common/components/Page';
+import Link from 'flarum/common/components/Link';
 import GroupHero from './GroupHero';
 import { isPaid, kioskOffer } from '../utils/membership';
 import GroupFeed from './GroupFeed';
@@ -41,10 +42,14 @@ export default class GroupPage extends Page {
       .then((group) => {
         this.group = group;
         app.setTitle(group.name());
+        this.groupLoaded(group);
       })
       .catch(() => (this.missing = true))
       .finally(() => m.redraw());
   }
+
+  /** Called once the group is loaded; BlogPage loads its articles here. */
+  groupLoaded() {}
 
   view() {
     if (this.missing) return m('.GroupPage', m('.container', m('p.GroupPage-error', t('group.not_found'))));
@@ -56,20 +61,14 @@ export default class GroupPage extends Page {
     return m('.GroupPage', [
       m(GroupHero, { group, onEdit: () => app.modal.show(EditGroupModal, { group }) }),
       m('.GroupPage-body', [
-        m('.GroupPage-main', [
-          isPaid(group) && !group.isMember() && app.session.user ? kioskOffer(group) : null,
-          m('.GroupPage-tabs', [
-            this.tabButton('posts', 'fa-bars-staggered', 'group.tab_posts'),
-            this.tabButton('media', 'fa-photo-film', 'group.tab_media'),
-          ]),
-          this.tab === 'media'
-            ? m(GroupMediaGallery, { groupId: group.id(), groupSlug: group.slug(), isMember: group.isMember() })
-            : m(GroupFeed, { group }),
-        ]),
+        m('.GroupPage-main', this.main(group)),
         m('.GroupPage-sidebar', [
           approval && group.attribute('canManage') ? m(JoinRequestsPanel, { group }) : null,
           m('.GroupPage-aboutCard', [
-            m('.GroupPage-aboutCard-title', t('group.about_title')),
+            m(
+              '.GroupPage-aboutCard-title',
+              group.attribute('kind') === 'blog' ? app.translator.trans('ernestdefoe-social-groups.forum.blogs.about_title') : t('group.about_title')
+            ),
             group.description()
               ? m('p.GroupPage-aboutCard-text', group.description())
               : m('p.GroupPage-aboutCard-empty', t('group.description_placeholder')),
@@ -81,6 +80,30 @@ export default class GroupPage extends Page {
         ]),
       ]),
     ]);
+  }
+
+  /**
+   * The main column: the feed or media tab. A blog's page (BlogPage)
+   * replaces it with its articles.
+   */
+  main(group) {
+    return [
+      group.attribute('kind') === 'blog'
+        ? m(Link, { className: 'SGBlogNotice', href: app.route('ernestdefoe-social-groups.blog', { slug: group.slug() }) }, [
+            m('i.fa-solid.fa-feather', { 'aria-hidden': 'true' }),
+            ' ',
+            app.translator.trans('ernestdefoe-social-groups.forum.blogs.now_a_blog'),
+          ])
+        : null,
+      isPaid(group) && !group.isMember() && app.session.user ? kioskOffer(group) : null,
+      m('.GroupPage-tabs', [
+        this.tabButton('posts', 'fa-bars-staggered', 'group.tab_posts'),
+        this.tabButton('media', 'fa-photo-film', 'group.tab_media'),
+      ]),
+      this.tab === 'media'
+        ? m(GroupMediaGallery, { groupId: group.id(), groupSlug: group.slug(), isMember: group.isMember() })
+        : m(GroupFeed, { group }),
+    ];
   }
 
   tabButton(tab, icon, label) {
