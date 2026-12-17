@@ -78,6 +78,15 @@ ernestdefoe-social-groups:
       posted: "{name} posted {ago}"
     blogs:
       title: Blogs
+      words:
+        members_count: "{count, plural, one {# follower} other {# followers}}"
+        join: Follow
+        leave: Unfollow
+        buy_to_join: Buy to follow
+        request_to_join: Ask to follow
+        members_section: Followers
+        members_empty: No followers yet.
+        join_to_reply: Follow this blog to comment.
       articles: Articles
       article: Article
       start_blog: Start a blog

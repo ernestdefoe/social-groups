@@ -72,6 +72,7 @@ class UserResourceFields
                         'imageUrl' => $this->assetUrl()->resolve($g->image_url),
                         'color' => $g->color,
                         'memberCount' => (int) $g->member_count,
+                        'kind' => $g->kind,
                         'role' => $g->sg_role,
                         'isPrimary' => (int) $g->id === $primaryId,
                     ])

@@ -1,4 +1,5 @@
 import app from 'flarum/forum/app';
+import { say } from '../utils/membership';
 import UserPage from 'flarum/forum/components/UserPage';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Link from 'flarum/common/components/Link';
@@ -60,7 +61,7 @@ export default class GroupsUserPage extends UserPage {
                 ]),
                 m(
                   'span.GroupsUserPage-meta',
-                  app.translator.trans('ernestdefoe-social-groups.forum.groups.members_count', { count: g.memberCount || 0 })
+                  say(g.kind === 'blog', 'groups', 'members_count', { count: g.memberCount || 0 })
                 ),
               ]),
             ])

@@ -7,6 +7,7 @@ import TypingBar from './thread/TypingBar';
 import { apiPost } from '../utils/http';
 import { byPinThenDate, deletePost, loadPosts, reply, THREAD_PAGE_SIZE } from '../utils/data';
 import { errorText } from '../utils/errors';
+import { say } from '../utils/membership';
 import { listenToGroup } from '../utils/realtime';
 
 const t = (key, params) => app.translator.trans(`ernestdefoe-social-groups.forum.discussions.${key}`, params);
@@ -226,6 +227,6 @@ export default class GroupDiscussionThread extends Page {
 
     return thread.attribute('canReply')
       ? m(ThreadReplyBox, { send: (attributes) => this.reply(attributes), onTyping: (isTyping) => this.sendTyping(isTyping) })
-      : m('.SGThread-joinToReply', [m('i.fa-solid.fa-user-plus'), ' ', t('join_to_reply')]);
+      : m('.SGThread-joinToReply', [m('i.fa-solid.fa-user-plus'), ' ', say(!!thread.attribute('articleSlug'), 'discussions', 'join_to_reply')]);
   }
 }

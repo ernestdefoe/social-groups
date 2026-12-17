@@ -1,4 +1,4 @@
-import { changeMembership, joinLabelKey } from '../utils/membership';
+import { changeMembership, joinLabelKey, say } from '../utils/membership';
 import { shade } from '../utils/colors';
 import Component from 'flarum/common/Component';
 import Button from 'flarum/common/components/Button';
@@ -68,7 +68,7 @@ export default class GroupCard extends Component {
           m('div.GroupCard-name', name),
           m('div.GroupCard-meta', [
             m('i.fa-solid.fa-users'),
-            m('span', [' ', app.translator.trans('ernestdefoe-social-groups.forum.groups.members_count', { count: this.memberCount })]),
+            m('span', [' ', say(group, 'groups', 'members_count', { count: this.memberCount })]),
             group.isPrivate()
               ? m('span.GroupCard-private', [m('i.fa-solid.fa-lock'), ' ', app.translator.trans('ernestdefoe-social-groups.forum.groups.private')])
               : null,
@@ -242,7 +242,7 @@ export default class GroupCard extends Component {
             this.toggleMembership(group);
           },
         },
-        app.translator.trans('ernestdefoe-social-groups.forum.groups.leave')
+        say(group, 'groups', 'leave')
       );
     }
 
@@ -257,7 +257,7 @@ export default class GroupCard extends Component {
             m.route.set(app.route('ernestdefoe-social-groups.show', { slug: group.slug() }));
           },
         },
-        [m('i.fa-solid.fa-cart-shopping'), ' ', app.translator.trans('ernestdefoe-social-groups.forum.groups.buy_to_join')]
+        [m('i.fa-solid.fa-cart-shopping'), ' ', say(group, 'groups', 'buy_to_join')]
       );
     }
 
@@ -288,7 +288,7 @@ export default class GroupCard extends Component {
       },
       [
         group.exclusiveWith() ? [m('i.fa-solid.fa-right-left'), ' '] : isApproval ? [m('i.fa-solid.fa-user-plus'), ' '] : null,
-        app.translator.trans('ernestdefoe-social-groups.forum.groups.' + joinLabelKey(group)),
+        say(group, 'groups', joinLabelKey(group)),
       ]
     );
   }

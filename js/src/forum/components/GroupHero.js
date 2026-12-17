@@ -1,4 +1,4 @@
-import { changeMembership, isPaid, joinLabelKey } from '../utils/membership';
+import { changeMembership, isPaid, joinLabelKey, say } from '../utils/membership';
 import { hueShift } from '../utils/colors';
 import Component from 'flarum/common/Component';
 import Button from 'flarum/common/components/Button';
@@ -44,7 +44,7 @@ export default class GroupHero extends Component {
               m('span', [
                 m('i.fa-solid.fa-users'),
                 ' ',
-                app.translator.trans('ernestdefoe-social-groups.forum.groups.members_count', { count: memberCount }),
+                say(group, 'groups', 'members_count', { count: memberCount }),
               ]),
               group.isPrivate()
                 ? m('span', [m('i.fa-solid.fa-lock'), ' ', app.translator.trans('ernestdefoe-social-groups.forum.groups.private')])
@@ -106,7 +106,7 @@ export default class GroupHero extends Component {
           class: 'Button Button--primary',
           onclick: () => document.getElementById('sg-kiosk-offer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
         },
-        [m('i.fa-solid.fa-cart-shopping'), ' ', app.translator.trans('ernestdefoe-social-groups.forum.groups.buy_to_join')]
+        [m('i.fa-solid.fa-cart-shopping'), ' ', say(group, 'groups', 'buy_to_join')]
       );
     }
 
@@ -118,7 +118,7 @@ export default class GroupHero extends Component {
           loading: this.joining,
           onclick: () => this.runMembership(group, 'leave'),
         },
-        [m('i.fa-solid.fa-arrow-right-from-bracket'), ' ', app.translator.trans('ernestdefoe-social-groups.forum.groups.leave')]
+        [m('i.fa-solid.fa-arrow-right-from-bracket'), ' ', say(group, 'groups', 'leave')]
       );
     }
 
@@ -145,7 +145,7 @@ export default class GroupHero extends Component {
         [
           m(group.exclusiveWith() ? 'i.fa-solid.fa-right-left' : 'i.fa-solid.fa-user-plus'),
           ' ',
-          app.translator.trans('ernestdefoe-social-groups.forum.groups.' + joinLabelKey(group)),
+          say(group, 'groups', joinLabelKey(group)),
         ]
       );
     }
@@ -160,7 +160,7 @@ export default class GroupHero extends Component {
       [
         m(group.exclusiveWith() ? 'i.fa-solid.fa-right-left' : 'i.fa-solid.fa-arrow-right-to-bracket'),
         ' ',
-        app.translator.trans('ernestdefoe-social-groups.forum.groups.' + joinLabelKey(group)),
+        say(group, 'groups', joinLabelKey(group)),
       ]
     );
   }

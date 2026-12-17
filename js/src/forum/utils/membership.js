@@ -33,6 +33,20 @@ export function joinLabelKey(group) {
   return approval ? 'request_to_join' : 'join';
 }
 
+/** Words a blog says differently: people follow a blog rather than join it. */
+const BLOG_WORDS = ['members_count', 'join', 'leave', 'buy_to_join', 'request_to_join', 'members_section', 'members_empty', 'join_to_reply'];
+
+/**
+ * A group's own wording, in a blog's words when it is one: `say(group, 'groups', 'join')`
+ * is "Join" for a group and "Follow" for a blog.
+ */
+export function say(group, section, key, params) {
+  const blog = group && (typeof group === 'boolean' ? group : group.attribute('kind') === 'blog');
+  const full = blog && BLOG_WORDS.includes(key) ? `blogs.words.${key}` : `${section}.${key}`;
+
+  return app.translator.trans(`ernestdefoe-social-groups.forum.${full}`, params);
+}
+
 /** Uploads a group's picture or banner and returns its new URL. */
 export function uploadGroupImage(groupId, slot, file) {
   const body = new FormData();

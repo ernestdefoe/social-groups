@@ -8,6 +8,7 @@ import InviteUserModal from './InviteUserModal';
 import SGSkeleton from './SGSkeleton';
 import { act } from '../utils/http';
 import { errorText } from '../utils/errors';
+import { say } from '../utils/membership';
 
 const t = (key, params) => app.translator.trans(`ernestdefoe-social-groups.forum.group.${key}`, params);
 
@@ -99,7 +100,7 @@ export default class MemberList extends Component {
 
     return m('div.MemberList', [
       m('div.MemberList-header', [
-        m('div.MemberList-title', t('members_section')),
+        m('div.MemberList-title', say(this.attrs.group, 'group', 'members_section')),
         group.attribute('canManage')
           ? m(
               Button,
@@ -119,7 +120,7 @@ export default class MemberList extends Component {
   list() {
     if (this.members === null) return m(SGSkeleton, { surface: 'members', fallback: 240, rows: 5, variant: 'rows' });
     if (this.members === false) return m('div.MemberList-error', t('members_load_error'));
-    if (!this.members.length) return m('div.MemberList-empty', t('members_empty'));
+    if (!this.members.length) return m('div.MemberList-empty', say(this.attrs.group, 'group', 'members_empty'));
 
     return [
       m(
@@ -135,7 +136,7 @@ export default class MemberList extends Component {
         : null,
       m(
         'div.MemberList-count',
-        app.translator.trans('ernestdefoe-social-groups.forum.groups.members_count', { count: this.attrs.group.memberCount() })
+        say(this.attrs.group, 'groups', 'members_count', { count: this.attrs.group.memberCount() })
       ),
     ];
   }
