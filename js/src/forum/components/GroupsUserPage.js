@@ -59,10 +59,7 @@ export default class GroupsUserPage extends UserPage {
                       )
                     : null,
                 ]),
-                m(
-                  'span.GroupsUserPage-meta',
-                  say(g.kind === 'blog', 'groups', 'members_count', { count: g.memberCount || 0 })
-                ),
+                m('span.GroupsUserPage-meta', say(g.kind === 'blog', 'groups', 'members_count', { count: g.memberCount || 0 })),
               ]),
             ])
           )

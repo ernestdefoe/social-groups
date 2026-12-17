@@ -134,10 +134,7 @@ export default class MemberList extends Component {
             app.translator.trans('ernestdefoe-social-groups.forum.discussions.load_more_short')
           )
         : null,
-      m(
-        'div.MemberList-count',
-        say(this.attrs.group, 'groups', 'members_count', { count: this.attrs.group.memberCount() })
-      ),
+      m('div.MemberList-count', say(this.attrs.group, 'groups', 'members_count', { count: this.attrs.group.memberCount() })),
     ];
   }
 

@@ -41,11 +41,7 @@ export default class GroupHero extends Component {
           m('div.GroupHero-text', [
             m('h1.GroupHero-name', name),
             m('div.GroupHero-meta', [
-              m('span', [
-                m('i.fa-solid.fa-users'),
-                ' ',
-                say(group, 'groups', 'members_count', { count: memberCount }),
-              ]),
+              m('span', [m('i.fa-solid.fa-users'), ' ', say(group, 'groups', 'members_count', { count: memberCount })]),
               group.isPrivate()
                 ? m('span', [m('i.fa-solid.fa-lock'), ' ', app.translator.trans('ernestdefoe-social-groups.forum.groups.private')])
                 : m('span', [m('i.fa-solid.fa-globe'), ' ', app.translator.trans('ernestdefoe-social-groups.forum.groups.public')]),
@@ -142,11 +138,7 @@ export default class GroupHero extends Component {
           loading: this.joining,
           onclick: () => this.runMembership(group, 'join'),
         },
-        [
-          m(group.exclusiveWith() ? 'i.fa-solid.fa-right-left' : 'i.fa-solid.fa-user-plus'),
-          ' ',
-          say(group, 'groups', joinLabelKey(group)),
-        ]
+        [m(group.exclusiveWith() ? 'i.fa-solid.fa-right-left' : 'i.fa-solid.fa-user-plus'), ' ', say(group, 'groups', joinLabelKey(group))]
       );
     }
 
@@ -157,11 +149,7 @@ export default class GroupHero extends Component {
         loading: this.joining,
         onclick: () => this.runMembership(group, 'join'),
       },
-      [
-        m(group.exclusiveWith() ? 'i.fa-solid.fa-right-left' : 'i.fa-solid.fa-arrow-right-to-bracket'),
-        ' ',
-        say(group, 'groups', joinLabelKey(group)),
-      ]
+      [m(group.exclusiveWith() ? 'i.fa-solid.fa-right-left' : 'i.fa-solid.fa-arrow-right-to-bracket'), ' ', say(group, 'groups', joinLabelKey(group))]
     );
   }
 
