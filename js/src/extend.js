@@ -10,6 +10,12 @@ export default [
       help: app.translator.trans('ernestdefoe-social-groups.admin.settings.global_search_help'),
     }))
     .setting(() => ({
+      setting: 'ernestdefoe-social-groups.home_feed',
+      type: 'boolean',
+      label: app.translator.trans('ernestdefoe-social-groups.admin.settings.home_feed_label'),
+      help: app.translator.trans('ernestdefoe-social-groups.admin.settings.home_feed_help'),
+    }))
+    .setting(() => ({
       setting: 'ernestdefoe-social-groups.max_image_bytes',
       type: 'number',
       min: 0,

@@ -42,7 +42,7 @@ class GlobalSearch
     {
         $words = $this->enabled() ? $this->fulltext->words($term) : [];
         if ($words === []) {
-            $groups->whereRaw('1 = 0');
+            $groups->whereIn('social_groups.id', []);
 
             return;
         }
@@ -60,7 +60,7 @@ class GlobalSearch
     {
         $words = $this->enabled() ? $this->fulltext->words($term) : [];
         if ($words === []) {
-            $threads->whereRaw('1 = 0');
+            $threads->whereIn('social_group_discussions.id', []);
 
             return;
         }

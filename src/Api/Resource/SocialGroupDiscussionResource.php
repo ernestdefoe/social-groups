@@ -3,6 +3,7 @@
 namespace ErnestDefoe\SocialGroups\Api\Resource;
 
 use ErnestDefoe\SocialGroups\Api\Resource\Concerns\ResolvesServices;
+use ErnestDefoe\SocialGroups\Feed\HomeFeed;
 use ErnestDefoe\SocialGroups\Model\SocialGroup;
 use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
 use ErnestDefoe\SocialGroups\Search\GlobalSearch;
@@ -67,6 +68,14 @@ class SocialGroupDiscussionResource extends AbstractDatabaseResource
         }
 
         $params = $context->request->getQueryParams();
+
+        if (! isset($params['groupId']) && isset($params[HomeFeed::PARAM])) {
+            /* A feed line shows the title, author and group: nothing else of the card is loaded. */
+            $this->container->make(HomeFeed::class)->threads($query, $actor, (string) $params[HomeFeed::PARAM]);
+            $query->with(['user', 'group']);
+
+            return;
+        }
 
         if (! isset($params['groupId']) && isset($params[GlobalSearch::PARAM])) {
             $this->container->make(GlobalSearch::class)->threads($query, $actor, (string) $params[GlobalSearch::PARAM]);
@@ -192,11 +201,17 @@ class SocialGroupDiscussionResource extends AbstractDatabaseResource
                     default => null,
                 }),
 
-            /** Only on search results, whose group is already loaded. */
+            /** Only where the group is already loaded (search, Home feed). */
             Schema\Str::make('groupName')
                 ->nullable()
                 ->visible(fn (SocialGroupDiscussion $d) => $d->relationLoaded('group'))
                 ->get(fn (SocialGroupDiscussion $d) => $d->group?->name),
+
+            /** Only where the group is already loaded (search, Home feed). */
+            Schema\Str::make('groupColor')
+                ->nullable()
+                ->visible(fn (SocialGroupDiscussion $d) => $d->relationLoaded('group'))
+                ->get(fn (SocialGroupDiscussion $d) => $d->group?->color),
 
             Schema\Integer::make('commentCount')
                 ->property('comment_count'),

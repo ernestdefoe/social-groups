@@ -71,7 +71,7 @@ class GroupFulltext
             case 'mariadb':
                 $words = array_values(array_filter($words, fn (string $word) => mb_strlen($word) >= self::INNODB_MIN_TOKEN && ! in_array($word, self::INNODB_STOPWORDS, true)));
                 if ($words === []) {
-                    $base->whereRaw('1 = 0', [], $boolean);
+                    $base->whereIn(strstr($columns[0], '.', true).'.id', [], $boolean);
 
                     return;
                 }
@@ -104,7 +104,7 @@ class GroupFulltext
     public function threads(EloquentBuilder $threads, array $words): void
     {
         if ($words === []) {
-            $threads->whereRaw('1 = 0');
+            $threads->whereIn('social_group_discussions.id', []);
 
             return;
         }

@@ -9,6 +9,7 @@ use ErnestDefoe\SocialGroups\Api\Controller\DeleteGroupMediaController;
 use ErnestDefoe\SocialGroups\Api\Controller\FetchLinkPreviewController;
 use ErnestDefoe\SocialGroups\Api\Controller\GroupAnalyticsController;
 use ErnestDefoe\SocialGroups\Api\Controller\GroupRssFeedController;
+use ErnestDefoe\SocialGroups\Api\Controller\HomeFeedController;
 use ErnestDefoe\SocialGroups\Api\Controller\ListGroupMediaController;
 use ErnestDefoe\SocialGroups\Api\Controller\Post\TypingStatusController;
 use ErnestDefoe\SocialGroups\Api\Controller\StoreGroupMediaPostController;
@@ -21,6 +22,7 @@ use ErnestDefoe\SocialGroups\Api\Resource\SocialGroupResource;
 use ErnestDefoe\SocialGroups\Api\Resource\UserResourceFields;
 use ErnestDefoe\SocialGroups\Api\ThrottleGroupWrites;
 use ErnestDefoe\SocialGroups\Event\SocialGroupPostWasCreated;
+use ErnestDefoe\SocialGroups\Feed\PostedBeforeFilter;
 use ErnestDefoe\SocialGroups\Listener\BroadcastGroupPost;
 use ErnestDefoe\SocialGroups\Model\SocialGroup;
 use ErnestDefoe\SocialGroups\Model\SocialGroupDiscussion;
@@ -37,9 +39,11 @@ use ErnestDefoe\SocialGroups\Seo\GroupPageContent;
 use ErnestDefoe\SocialGroups\SocialGroupsServiceProvider;
 use Flarum\Api\Resource\ForumResource;
 use Flarum\Api\Resource\UserResource;
+use Flarum\Discussion\Search\DiscussionSearcher;
 use Flarum\Extend;
 use Flarum\Frontend\Document;
 use Flarum\Http\RequestUtil;
+use Flarum\Search\Database\DatabaseSearchDriver;
 use Psr\Http\Message\ServerRequestInterface;
 
 return [
@@ -50,6 +54,7 @@ return [
         ->route('/groups', 'ernestdefoe-social-groups.index', GroupPageContent::class)
         ->route('/groups/{slug}', 'ernestdefoe-social-groups.show', GroupPageContent::class)
         ->route('/groups/{slug}/d/{discussionId}', 'ernestdefoe-social-groups.discussion', GroupPageContent::class)
+        ->route('/feed', 'ernestdefoe-social-groups.home')
         ->content(function (Document $document, ServerRequestInterface $request) {
             $document->payload['canCreateSocialGroup'] = RequestUtil::getActor($request)->can('ernestdefoe-social-groups.create');
         }),
@@ -73,7 +78,12 @@ return [
         ->get('/sg-media/{groupId}', 'sg-media.list', ListGroupMediaController::class)
         ->post('/sg-media-post/{groupId}', 'sg-media-post.store', StoreGroupMediaPostController::class)
         ->delete('/sg-media-post/{postId}', 'sg-media-post.delete', DeleteGroupMediaController::class)
-        ->post('/sg-typing', 'sg.typing', TypingStatusController::class),
+        ->post('/sg-typing', 'sg.typing', TypingStatusController::class)
+        // One page holds core discussions AND group threads, each fetched through its own API listing: see HomeFeedController.
+        ->get('/sg-home-feed', 'social-groups.home-feed', HomeFeedController::class),
+
+    (new Extend\SearchDriver(DatabaseSearchDriver::class))
+        ->addFilter(DiscussionSearcher::class, PostedBeforeFilter::class),
 
     (new Extend\ThrottleApi())
         ->set('socialGroupWrites', ThrottleGroupWrites::class),
@@ -129,10 +139,12 @@ return [
                 ->addExtender('ernestdefoe_social_groups', ErnestdefoeSeoGroupPage::class),
         ]),
 
-    // Groups in the forum's search: off until an admin turns it on.
+    // Groups in the forum's search, and the Home feed: both off until an admin turns them on.
     (new Extend\Settings())
         ->default('ernestdefoe-social-groups.global_search', false)
-        ->serializeToForum('socialGroupsGlobalSearch', 'ernestdefoe-social-groups.global_search', 'boolval'),
+        ->serializeToForum('socialGroupsGlobalSearch', 'ernestdefoe-social-groups.global_search', 'boolval')
+        ->default('ernestdefoe-social-groups.home_feed', false)
+        ->serializeToForum('socialGroupsHomeFeed', 'ernestdefoe-social-groups.home_feed', 'boolval'),
 
     // Offer "people who buy it" in the group editor only when Kiosk can sell it.
     (new Extend\Settings())

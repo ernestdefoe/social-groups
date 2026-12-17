@@ -48,6 +48,11 @@ export default [
       page(() => import('./components/GroupDiscussionThread'))
     )
     .add(
+      'ernestdefoe-social-groups.home',
+      '/feed',
+      page(() => import('./components/HomeFeedPage'))
+    )
+    .add(
       'user.socialGroups',
       '/u/:username/groups',
       page(() => import('./components/GroupsUserPage'))

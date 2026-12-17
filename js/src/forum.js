@@ -143,6 +143,18 @@ app.initializers.add(
 
     // ── Sidebar navigation link ────────────────────────────────────────────────
     flarumExtend(IndexSidebar.prototype, 'navItems', function (items) {
+      if (app.forum.attribute('socialGroupsHomeFeed')) {
+        items.add(
+          'sg-home',
+          m(
+            LinkButton,
+            { href: app.route('ernestdefoe-social-groups.home'), icon: 'fa-solid fa-house' },
+            app.translator.trans('ernestdefoe-social-groups.forum.home.nav')
+          ),
+          110
+        );
+      }
+
       items.add(
         'social-groups',
         m(

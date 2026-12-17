@@ -3571,3 +3571,33 @@ html:not(#x-hi) .SGFeed-postHeading a {
 
   &:hover, &:focus-visible { color: var(--primary-color, @sg-primary-hex); text-decoration: underline; }
 }
+
+// ============================================================
+// Home feed: a group thread among the forum's discussions
+// ============================================================
+
+.SGHomeItem-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--control-bg);
+  color: var(--control-color);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  .fa-users { color: var(--sg-group-color, var(--primary-color)); }
+}
+
+// Themes that mark list items with a coloured edge (Bespoke: the tag colour)
+// get the group's colour; themes without one draw nothing.
+html:not(#x-hi) .SGHomeItem { border-left-color: var(--sg-group-color); }
+
+.SGHomeItem .DiscussionListItem-info .item-sgGroup {
+  min-width: 0;
+  margin-right: 6px;
+}
