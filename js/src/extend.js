@@ -35,6 +35,24 @@ export default [
       help: app.translator.trans('ernestdefoe-social-groups.admin.settings.home_feed_help'),
     }))
     .setting(() => ({
+      setting: 'ernestdefoe-social-groups.card_badges',
+      type: 'select',
+      default: 'profile',
+      options: {
+        profile: app.translator.trans('ernestdefoe-social-groups.admin.settings.card_badges_profile'),
+        everywhere: app.translator.trans('ernestdefoe-social-groups.admin.settings.card_badges_everywhere'),
+        hidden: app.translator.trans('ernestdefoe-social-groups.admin.settings.card_badges_hidden'),
+      },
+      label: app.translator.trans('ernestdefoe-social-groups.admin.settings.card_badges_label'),
+      help: app.translator.trans('ernestdefoe-social-groups.admin.settings.card_badges_help'),
+    }))
+    .setting(() => ({
+      setting: 'ernestdefoe-social-groups.card_primary_picker',
+      type: 'boolean',
+      label: app.translator.trans('ernestdefoe-social-groups.admin.settings.card_primary_picker_label'),
+      help: app.translator.trans('ernestdefoe-social-groups.admin.settings.card_primary_picker_help'),
+    }))
+    .setting(() => ({
       setting: 'ernestdefoe-social-groups.max_image_bytes',
       type: 'number',
       min: 0,

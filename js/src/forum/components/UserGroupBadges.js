@@ -19,8 +19,16 @@ export default class UserGroupBadges extends Component {
     const user = this.attrs.user;
     const userId = user?.id?.() ?? this.attrs.userId;
     this.renderedFor = userId;
-    this.groups = null;
 
+    // Read straight off the user when it carries them: core never redraws a
+    // post's hover card after its first draw, so a promise would land too late.
+    const serialized = user?.attribute?.('sgGroups');
+    if (Array.isArray(serialized)) {
+      this.groups = serialized;
+      return;
+    }
+
+    this.groups = null;
     loadUserGroups(user, userId).then((groups) => {
       if (this.renderedFor !== userId) return;
       this.groups = groups;

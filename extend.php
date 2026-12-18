@@ -188,7 +188,11 @@ return [
         ->default('ernestdefoe-social-groups.members_edit_articles', false)
         ->serializeToForum('socialGroupsBlogs', 'ernestdefoe-social-groups.allow_blogs', 'boolval')
         ->default('ernestdefoe-social-groups.home_feed', false)
-        ->serializeToForum('socialGroupsHomeFeed', 'ernestdefoe-social-groups.home_feed', 'boolval'),
+        ->serializeToForum('socialGroupsHomeFeed', 'ernestdefoe-social-groups.home_feed', 'boolval')
+        ->default('ernestdefoe-social-groups.card_badges', 'profile')
+        ->serializeToForum('socialGroupsCardBadges', 'ernestdefoe-social-groups.card_badges')
+        ->default('ernestdefoe-social-groups.card_primary_picker', true)
+        ->serializeToForum('socialGroupsCardPicker', 'ernestdefoe-social-groups.card_primary_picker', 'boolval'),
 
     // Offer "people who buy it" in the group editor only when Kiosk can sell it.
     (new Extend\Settings())

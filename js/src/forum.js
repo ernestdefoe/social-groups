@@ -87,11 +87,19 @@ app.initializers.add(
       const user = this.attrs.user;
       if (!user || !user.id() || !items || typeof items.add !== 'function') return;
 
-      // Always show group badges on every profile card
-      items.add('social-group-badges', m(UserGroupBadges, { user, userId: user.id() }), -10);
+      // A row that is off is never added: no space, component or request.
+      // Badges: 'profile' (default), 'everywhere' (also the card that opens
+      // from a post) or 'hidden'. The picker only ever shows on the member's
+      // own profile page.
+      const popover = String(this.attrs.className || '').includes('UserCard--popover');
+      const badges = app.forum.attribute('socialGroupsCardBadges') || 'profile';
 
-      // Show the primary group selector only on the current user's own card
-      if (app.session.user && String(app.session.user.id()) === String(user.id())) {
+      if (badges === 'everywhere' || (badges === 'profile' && !popover)) {
+        items.add('social-group-badges', m(UserGroupBadges, { user, userId: user.id() }), -10);
+      }
+
+      const own = app.session.user && String(app.session.user.id()) === String(user.id());
+      if (!popover && own && app.forum.attribute('socialGroupsCardPicker') !== false) {
         items.add('sg-primary-group-selector', m(PrimaryGroupSelector), -20);
       }
     });
