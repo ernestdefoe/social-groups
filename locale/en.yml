@@ -346,8 +346,8 @@ ernestdefoe-social-groups:
       top_posts: Top Reacted Posts
 
     primary_group:
-      title: Profile Group Badge
-      help: Choose which group displays on your profile card.
+      title: Primary group
+      help: The group shown as your badge. Pick None to show all your groups.
       empty: You haven't joined any groups yet.
       none: None
       "saving": "Saving…"
@@ -478,8 +478,8 @@ ernestdefoe-social-groups:
       card_badges_everywhere: Profile page and hover cards on posts
       card_badges_profile: Profile page only
       card_badges_hidden: Hidden
-      card_primary_picker_label: Primary group picker on a member's own profile
-      card_primary_picker_help: Lets members pick their primary group from their profile page. They can always pick it in their settings.
+      card_primary_picker_label: Primary group picker on profile
+      card_primary_picker_help: Also shows the picker on a member's own profile page. Members always pick their primary group in Settings → Primary group.
     home_page_option: Home feed (Social Groups)
     permissions:
       create_groups: Create social groups

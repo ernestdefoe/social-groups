@@ -50,8 +50,8 @@ app.initializers.add(
       });
     });
 
-    // The primary-group picker only shows on the member's own card and in
-    // their settings, so it is fetched the first time one of those renders.
+    // The primary-group picker shows in Settings (and, if an admin enables it,
+    // on the member's own card), so it is fetched the first time one renders.
     let Picker = null;
     const PrimaryGroupSelector = {
       oninit() {
@@ -89,8 +89,8 @@ app.initializers.add(
 
       // A row that is off is never added: no space, component or request.
       // Badges: 'profile' (default), 'everywhere' (also the card that opens
-      // from a post) or 'hidden'. The picker only ever shows on the member's
-      // own profile page.
+      // from a post) or 'hidden'. The picker lives in Settings; admins can also
+      // put it on the member's own profile page.
       const popover = String(this.attrs.className || '').includes('UserCard--popover');
       const badges = app.forum.attribute('socialGroupsCardBadges') || 'profile';
 
@@ -99,7 +99,7 @@ app.initializers.add(
       }
 
       const own = app.session.user && String(app.session.user.id()) === String(user.id());
-      if (!popover && own && app.forum.attribute('socialGroupsCardPicker') !== false) {
+      if (!popover && own && app.forum.attribute('socialGroupsCardPicker') === true) {
         items.add('sg-primary-group-selector', m(PrimaryGroupSelector), -20);
       }
     });

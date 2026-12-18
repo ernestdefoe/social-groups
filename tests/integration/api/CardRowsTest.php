@@ -8,8 +8,8 @@ use PHPUnit\Framework\Attributes\Test;
 /**
  * The user card's two rows: group badges on the profile page only (the
  * default), also on the card that opens from a post, or nowhere; and the
- * primary group picker on the member's own profile, or not. The forum payload
- * tells the card which.
+ * primary group picker, in Settings only (the default) or also on the member's
+ * own profile. The forum payload tells the card which.
  */
 class CardRowsTest extends TestCase
 {
@@ -30,23 +30,24 @@ class CardRowsTest extends TestCase
     }
 
     #[Test]
-    public function the_defaults_keep_what_members_see_today(): void
+    public function the_defaults_show_badges_on_the_profile_and_the_picker_in_settings_only(): void
     {
         $forum = $this->forum();
 
         $this->assertSame('profile', $forum['socialGroupsCardBadges']);
-        $this->assertTrue($forum['socialGroupsCardPicker']);
+        // The picker lives in Settings unless an admin puts it on the profile too.
+        $this->assertFalse($forum['socialGroupsCardPicker']);
     }
 
     #[Test]
     public function each_row_follows_its_own_setting(): void
     {
         $this->setting('ernestdefoe-social-groups.card_badges', 'hidden');
-        $this->setting('ernestdefoe-social-groups.card_primary_picker', '0');
+        $this->setting('ernestdefoe-social-groups.card_primary_picker', '1');
 
         $forum = $this->forum();
 
         $this->assertSame('hidden', $forum['socialGroupsCardBadges']);
-        $this->assertFalse($forum['socialGroupsCardPicker']);
+        $this->assertTrue($forum['socialGroupsCardPicker']);
     }
 }

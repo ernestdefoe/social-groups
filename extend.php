@@ -191,7 +191,7 @@ return [
         ->serializeToForum('socialGroupsHomeFeed', 'ernestdefoe-social-groups.home_feed', 'boolval')
         ->default('ernestdefoe-social-groups.card_badges', 'profile')
         ->serializeToForum('socialGroupsCardBadges', 'ernestdefoe-social-groups.card_badges')
-        ->default('ernestdefoe-social-groups.card_primary_picker', true)
+        ->default('ernestdefoe-social-groups.card_primary_picker', false)
         ->serializeToForum('socialGroupsCardPicker', 'ernestdefoe-social-groups.card_primary_picker', 'boolval'),
 
     // Offer "people who buy it" in the group editor only when Kiosk can sell it.
