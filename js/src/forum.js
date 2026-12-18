@@ -95,7 +95,7 @@ app.initializers.add(
       const badges = app.forum.attribute('socialGroupsCardBadges') || 'profile';
 
       if (badges === 'everywhere' || (badges === 'profile' && !popover)) {
-        items.add('social-group-badges', m(UserGroupBadges, { user, userId: user.id() }), -10);
+        items.add('social-group-badges', m(UserGroupBadges, { user, userId: user.id(), waitForUser: String(this.attrs.className || '').includes('UserHero') }), -10);
       }
 
       const own = app.session.user && String(app.session.user.id()) === String(user.id());

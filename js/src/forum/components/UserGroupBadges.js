@@ -12,7 +12,12 @@ export default class UserGroupBadges extends Component {
 
   onupdate() {
     const key = this.attrs.user?.id?.() ?? this.attrs.userId;
-    if (key !== this.renderedFor) this.read();
+    if (key !== this.renderedFor) {
+      this.read();
+    } else if (this.waiting && Array.isArray(this.attrs.user?.attribute?.('sgGroups'))) {
+      this.read();
+      m.redraw();
+    }
   }
 
   read() {
@@ -23,12 +28,21 @@ export default class UserGroupBadges extends Component {
     // Read straight off the user when it carries them: core never redraws a
     // post's hover card after its first draw, so a promise would land too late.
     const serialized = user?.attribute?.('sgGroups');
+    this.waiting = false;
     if (Array.isArray(serialized)) {
       this.groups = serialized;
       return;
     }
 
     this.groups = null;
+
+    // The profile page reloads its user from /api/users, which carries the
+    // badges: wait for that instead of sending a request of our own.
+    if (this.attrs.waitForUser) {
+      this.waiting = true;
+      return;
+    }
+
     loadUserGroups(user, userId).then((groups) => {
       if (this.renderedFor !== userId) return;
       this.groups = groups;

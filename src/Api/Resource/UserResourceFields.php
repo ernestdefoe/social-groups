@@ -8,13 +8,16 @@ use ErnestDefoe\SocialGroups\Model\SocialGroupUserPrimary;
 use ErnestDefoe\SocialGroups\Support\UserGroupBatch;
 use Flarum\Api\Context;
 use Flarum\Api\Resource\ForumResource;
+use Flarum\Api\Resource\UserResource;
 use Flarum\Api\Schema;
+use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\User\User;
 use Illuminate\Contracts\Container\Container;
 
 /**
- * Every serialized user carries their chip and badges, so no card fires a
- * request of its own (one per card once exhausted shared hosts' connections).
+ * Serialized users carry their chip, and their badges wherever a card shows
+ * them, so no card fires a request of its own (one per card once exhausted
+ * shared hosts' connections).
  * UserGroupBatch loads every queued user at once; a private group shows only
  * to those who can see it. The signed-in user in the forum payload goes
  * without: nothing on a page load reads them, and they would cost a query on
@@ -33,6 +36,14 @@ class UserResourceFields
     {
         $self = fn (User $user, Context $context) => $context->getActor()->exists && (int) $context->getActor()->id === (int) $user->id;
         $shown = fn (User $user, Context $context) => ! $context->collection instanceof ForumResource;
+        // The badge list goes where a card reads it: user endpoints (the
+        // profile page always loads its user there), the member themselves,
+        // and post authors only when the forum shows badges on hover cards.
+        $badges = fn (User $user, Context $context) => $shown($user, $context) && (
+            $context->collection instanceof UserResource
+            || $self($user, $context)
+            || $this->container->make(SettingsRepositoryInterface::class)->get('ernestdefoe-social-groups.card_badges') === 'everywhere'
+        );
 
         return [
             /** The chip a member picks for their posts; set only by themselves, among their own groups. */
@@ -62,7 +73,7 @@ class UserResourceFields
                 })),
 
             Schema\Arr::make('sgGroups')
-                ->visible($shown)
+                ->visible($badges)
                 ->get(fn (User $user, Context $context) => $this->deferred($user, $context, fn (?int $primaryId, $groups) => $groups
                     ->filter(fn (SocialGroup $g) => $this->visible($g, $context))
                     ->map(fn (SocialGroup $g) => [
