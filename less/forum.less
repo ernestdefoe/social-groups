@@ -92,7 +92,7 @@
   &-radio {
     position: absolute;
     top: 8px;
-    left: 8px;
+    inset-inline-start: 8px;
     cursor: pointer;
     accent-color: var(--primary-color, @sg-primary-hex);
   }
@@ -149,8 +149,9 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-left: 8px;
-  padding: 2px 9px 2px 3px;
+  margin-inline-start: 8px;
+  padding-block: 2px;
+  padding-inline: 3px 9px;
   border-radius: 999px;
   background: var(--control-bg, #f3f4f6);
   color: var(--text-color, #374151);
@@ -206,7 +207,7 @@
     letter-spacing: 0.04em;
     margin-bottom: 6px;
 
-    i { margin-right: 3px; }
+    i { margin-inline-end: 3px; }
   }
 
   &-list {
@@ -219,7 +220,8 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    padding: 3px 8px 3px 4px;
+    padding-block: 3px;
+    padding-inline: 4px 8px;
     border-radius: 20px;
     text-decoration: none;
     font-size: 0.8em;

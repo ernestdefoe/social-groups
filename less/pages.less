@@ -138,7 +138,7 @@
   &-avatar {
     position: absolute;
     bottom: -22px;
-    left: 1rem;
+    inset-inline-start: 1rem;
     width: 56px;
     height: 56px;
     border-radius: @sg-radius-sm + 2px;
@@ -200,7 +200,7 @@
     border-radius: 4px;
     font-size: 0.75rem;
 
-    .fas { margin-right: 2px; }
+    .fas { margin-inline-end: 2px; }
   }
 
   &-description {
@@ -286,7 +286,7 @@
   &-kebabMenu {
     position: absolute;
     bottom: calc(100% + 4px);
-    right: 0;
+    inset-inline-end: 0;
     min-width: 150px;
     background: var(--body-bg);
     border: 1px solid var(--control-bg);
@@ -306,7 +306,7 @@
     background: transparent;
     color: var(--text-color);
     font-size: 0.85rem;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     transition: background @sg-transition;
 
@@ -525,7 +525,7 @@
     background: var(--control-bg);
     padding: 2px 8px;
     border-radius: 999px;
-    margin-right: 4px;
+    margin-inline-end: 4px;
   }
 
   &-error   { padding: 2rem; color: var(--error-color, #e2574a); }
@@ -562,7 +562,7 @@
     font-size: 0.75rem;
     color: var(--muted-color);
     margin-top: 0.75rem;
-    text-align: right;
+    text-align: end;
   }
 
   &-loadMore {
@@ -686,7 +686,7 @@
   border-radius: @sg-radius;
   padding: 1.25rem;
   box-shadow: @sg-shadow;
-  border-left: 3px solid var(--primary-color, @sg-primary-hex);
+  border-inline-start: 3px solid var(--primary-color, @sg-primary-hex);
 
   &-header {
     display: flex;
@@ -944,7 +944,7 @@
     border-radius: 8px;
     background: transparent;
     color: var(--text-color);
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     font: inherit;
 
@@ -982,7 +982,7 @@
   }
 
   & &-chosen {
-    text-align: left;
+    text-align: start;
     padding: 0.5rem 0.6rem;
     border-radius: 8px;
     background: var(--control-bg);
@@ -1270,7 +1270,7 @@
   &-postDropdown {
     position: absolute;
     top: 38px;
-    right: 0;
+    inset-inline-end: 0;
     background: var(--body-bg);
     border-radius: 10px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
@@ -1290,7 +1290,7 @@
     cursor: pointer;
     font-size: 0.88rem;
     color: var(--text-color);
-    text-align: left;
+    text-align: start;
     transition: background @sg-transition;
 
     &:hover { background: var(--control-bg); }
@@ -1310,11 +1310,11 @@
     overflow-wrap: break-word;
 
     p { margin: 0 0 0.6em; &:last-child { margin-bottom: 0; } }
-    ul, ol { margin: 0 0 0.6em; padding-left: 1.4em; &:last-child { margin-bottom: 0; } }
+    ul, ol { margin: 0 0 0.6em; padding-inline-start: 1.4em; &:last-child { margin-bottom: 0; } }
     blockquote {
       margin: 0 0 0.6em;
       padding: 0.4em 0.8em;
-      border-left: 3px solid var(--control-bg);
+      border-inline-start: 3px solid var(--control-bg);
       color: var(--muted-color);
       &:last-child { margin-bottom: 0; }
     }
@@ -1655,7 +1655,7 @@
     display: inline-flex; align-items: center; justify-content: center;
     width: 32px; height: 32px; border-radius: 50%;
     cursor: pointer; color: var(--muted-color);
-    font-size: 0.95rem; margin-right: auto;
+    font-size: 0.95rem; margin-inline-end: auto;
     transition: background @sg-transition, color @sg-transition;
 
     &:hover { background: var(--control-bg); color: var(--primary-color, @sg-primary-hex); }
@@ -1717,7 +1717,7 @@
   }
 
   &-postDropdown {
-    position: absolute; top: 38px; right: 0;
+    position: absolute; top: 38px; inset-inline-end: 0;
     background: var(--body-bg);
     border-radius: 10px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
@@ -1729,7 +1729,7 @@
     width: 100%; padding: 10px 14px;
     background: none; border: none; cursor: pointer;
     font-size: 0.88rem; color: var(--text-color);
-    text-align: left;
+    text-align: start;
     transition: background @sg-transition;
 
     &:hover { background: var(--control-bg); }
@@ -1755,11 +1755,11 @@
     word-wrap: break-word; overflow-wrap: break-word;
 
     p { margin: 0 0 0.5em; &:last-child { margin-bottom: 0; } }
-    ul, ol { margin: 0 0 0.5em; padding-left: 1.4em; &:last-child { margin-bottom: 0; } }
+    ul, ol { margin: 0 0 0.5em; padding-inline-start: 1.4em; &:last-child { margin-bottom: 0; } }
     a { color: var(--primary-color, @sg-primary-hex); }
     blockquote {
       margin: 0 0 0.5em; padding: 0.4em 0.8em;
-      border-left: 3px solid var(--control-bg);
+      border-inline-start: 3px solid var(--control-bg);
       color: var(--muted-color);
     }
     code {
@@ -1834,7 +1834,8 @@
     display: flex; align-items: center; gap: 6px;
     background: var(--control-bg);
     border-radius: 20px;
-    padding: 6px 10px 6px 14px;
+    padding-block: 6px;
+    padding-inline: 14px 10px;
     overflow: visible;
   }
 
@@ -1862,8 +1863,8 @@
   &-mentionDropdown {
     position: absolute;
     bottom: calc(100% + 6px);
-    left: 0;
-    right: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
     background: var(--body-bg, #fff);
     border: 1px solid var(--control-border, #e5e7eb);
     border-radius: @sg-radius-sm;
@@ -1891,7 +1892,7 @@
     border: none;
     border-bottom: 1px solid var(--control-bg, #f3f4f6);
     cursor: pointer;
-    text-align: left;
+    text-align: start;
     transition: background @sg-transition;
 
     &:last-child { border-bottom: none; }
@@ -1916,7 +1917,7 @@
   }
 
   &-mentionName { font-size: 0.9em; font-weight: 600; color: inherit; }
-  &-mentionRole { font-size: 0.75em; color: var(--muted-color); margin-left: auto; }
+  &-mentionRole { font-size: 0.75em; color: var(--muted-color); margin-inline-start: auto; }
 }
 
 // ============================================================
@@ -2000,9 +2001,9 @@
 // ============================================================
 
 .SGThread-replies {
-  margin-left: 52px;
-  border-left: 2px solid var(--control-bg);
-  padding-left: 12px;
+  margin-inline-start: 52px;
+  border-inline-start: 2px solid var(--control-bg);
+  padding-inline-start: 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -2075,7 +2076,8 @@
   display: flex; align-items: center; gap: 6px;
   background: var(--body-bg);
   border-radius: 18px;
-  padding: 6px 10px 6px 14px;
+  padding-block: 6px;
+  padding-inline: 14px 10px;
 }
 
 .SGThread-inlineReplyInput {
@@ -2117,7 +2119,7 @@
 .SGFeed-reactionPicker {
   position: absolute;
   bottom: calc(100% + 6px);
-  left: 0;
+  inset-inline-start: 0;
   display: flex;
   gap: 4px;
   background: var(--body-bg);
@@ -2448,7 +2450,7 @@
   &-info { display: flex; flex-direction: column; min-width: 0; }
   &-name { font-weight: 600; }
   &-role {
-    margin-left: 7px;
+    margin-inline-start: 7px;
     padding: 1px 7px;
     border-radius: 999px;
     background: rgba(74, 144, 226, 0.15);
@@ -2591,7 +2593,7 @@
   &-lightboxClose {
     position: absolute;
     top: 16px;
-    right: 20px;
+    inset-inline-end: 20px;
     background: none;
     border: none;
     color: #fff;
@@ -2620,6 +2622,7 @@
     &:hover { background: rgba(255, 255, 255, 0.25); opacity: 1; }
   }
 
+  // Previous and next stay left and right in both directions: the arrow keys and swipes are physical.
   &-lightboxPrev { left: 16px; }
   &-lightboxNext { right: 16px; }
 
@@ -2672,13 +2675,13 @@
   &-lightboxThread {
     color: rgba(255, 255, 255, 0.65);
     text-decoration: none;
-    margin-left: 8px;
+    margin-inline-start: 8px;
 
     &:hover { color: #fff; text-decoration: underline; }
   }
 
   &-lightboxDelete {
-    margin-left: 8px;
+    margin-inline-start: 8px;
     padding: 0;
     border: 0;
     background: none;
@@ -2742,7 +2745,7 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  margin-left: 6px;
+  margin-inline-start: 6px;
   padding: 1px 7px;
   border-radius: 999px;
   background: #f59e0b;
@@ -2889,7 +2892,7 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  margin-left: 8px;
+  margin-inline-start: 8px;
   padding: 1px 7px;
   border-radius: 999px;
   background: var(--primary-color, @sg-primary-hex);
@@ -2907,9 +2910,9 @@
  * .SGThread-pinnedBadge in the post header. */
 .SGThread-post--pinned {
   background: rgba(245, 158, 11, 0.05);
-  border-left: 3px solid rgba(245, 158, 11, 0.5);
+  border-inline-start: 3px solid rgba(245, 158, 11, 0.5);
   border-radius: 6px;
-  padding-left: 8px;
+  padding-inline-start: 8px;
 }
 
 // ============================================================
@@ -2923,7 +2926,7 @@
   margin-top: 10px;
   padding: 10px 12px;
   border: 1px solid var(--control-bg, #e5e7eb);
-  border-left: 3px solid var(--primary-color, @sg-primary-hex);
+  border-inline-start: 3px solid var(--primary-color, @sg-primary-hex);
   border-radius: @sg-radius-sm;
   background: var(--body-bg, #fff);
   text-decoration: none;
@@ -2936,7 +2939,7 @@
     color: var(--muted-color, #6b7280);
     font-size: 0.85em;
 
-    .fa-spinner { margin-right: 6px; }
+    .fa-spinner { margin-inline-end: 6px; }
   }
 
   &--post {
@@ -2997,7 +3000,7 @@
   &-remove {
     position: absolute;
     top: 6px;
-    right: 8px;
+    inset-inline-end: 8px;
     background: none;
     border: none;
     cursor: pointer;
@@ -3016,7 +3019,7 @@
   margin: 8px 0 4px;
   padding: 10px 14px;
   border: 1px solid var(--control-bg, #e5e7eb);
-  border-left: 3px solid var(--primary-color, #4A90E2);
+  border-inline-start: 3px solid var(--primary-color, #4A90E2);
   border-radius: 6px;
   background: var(--control-bg, #f9fafb);
   text-decoration: none;
@@ -3058,7 +3061,7 @@
   &-author { font-weight: 600; color: var(--text-color, #374151); }
 
   &-group {
-    margin-left: auto;
+    margin-inline-start: auto;
     font-size: 0.85em;
 
     i { font-size: 0.9em; }
@@ -3161,7 +3164,7 @@
 
     &:hover { border-color: var(--primary-color, #4A90E2); color: var(--primary-color, #4A90E2); }
 
-    i { margin-right: 4px; }
+    i { margin-inline-end: 4px; }
   }
 }
 
@@ -3179,7 +3182,7 @@
     color: var(--text-color, #111827);
     margin-bottom: 10px;
 
-    i { color: var(--primary-color, #4A90E2); margin-right: 5px; }
+    i { color: var(--primary-color, #4A90E2); margin-inline-end: 5px; }
   }
 
   &-options { display: flex; flex-direction: column; gap: 6px; }
@@ -3194,7 +3197,7 @@
     background: var(--body-bg, #fff);
     cursor: pointer;
     overflow: hidden;
-    text-align: left;
+    text-align: start;
     transition: border-color 0.15s;
 
     &:hover:not(:disabled) { border-color: var(--primary-color, #4A90E2); }
@@ -3208,11 +3211,14 @@
 
   &-optBar {
     position: absolute;
-    left: 0; top: 0; bottom: 0;
+    inset-inline-start: 0; top: 0; bottom: 0;
     background: rgba(74, 144, 226, 0.12);
     transition: width 0.3s ease;
     pointer-events: none;
-    border-radius: 6px 0 0 6px;
+    border-start-start-radius: 6px;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    border-end-start-radius: 6px;
   }
 
   &-optText {
@@ -3226,15 +3232,15 @@
     position: relative;
     font-size: 0.8em;
     color: var(--muted-color, #6b7280);
-    margin-left: 8px;
+    margin-inline-start: 8px;
     font-weight: 600;
     min-width: 34px;
-    text-align: right;
+    text-align: end;
   }
 
   &-check {
     position: relative;
-    margin-left: 6px;
+    margin-inline-start: 6px;
     color: var(--primary-color, #4A90E2);
     font-size: 0.75em;
   }
@@ -3273,7 +3279,7 @@
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid var(--body-bg, #fff);
-  margin-right: -5px;
+  margin-inline-end: -5px;
   flex-shrink: 0;
 }
 
@@ -3343,7 +3349,7 @@
   color: var(--muted-color, #9ca3af);
   font-size: 13px;
 
-  .fas { margin-right: 4px; }
+  .fas { margin-inline-end: 4px; }
 }
 
 .SGFeed-viewAllBtn {
@@ -3351,7 +3357,7 @@
   width: 100%;
   background: none;
   border: none;
-  text-align: left;
+  text-align: start;
   color: var(--muted-color, #6b7280);
   font-size: 13px;
   font-weight: 500;
@@ -3447,7 +3453,7 @@
 }
 
 .SGFeed-commentDeleteBtn {
-  margin-left: auto;
+  margin-inline-start: auto;
   background: none;
   border: none;
   cursor: pointer;
@@ -3468,7 +3474,7 @@
 .SGFeed-commentPicker {
   position: absolute;
   bottom: calc(100% + 6px);
-  left: 0;
+  inset-inline-start: 0;
   z-index: 200;
   background: var(--body-bg, #fff);
   border-radius: 24px;
@@ -3682,11 +3688,11 @@ html:not(#x-hi) .SGFeed-postHeading a {
 
 // Themes that mark list items with a coloured edge (Bespoke: the tag colour)
 // get the group's colour; themes without one draw nothing.
-html:not(#x-hi) .SGHomeItem { border-left-color: var(--sg-group-color); }
+html:not(#x-hi) .SGHomeItem { border-inline-start-color: var(--sg-group-color); }
 
 .SGHomeItem .DiscussionListItem-info .item-sgGroup {
   min-width: 0;
-  margin-right: 6px;
+  margin-inline-end: 6px;
 }
 
 // ============================================================
@@ -3717,7 +3723,7 @@ html:not(#x-hi) a.SGBlogNotice { color: var(--control-color); text-decoration: n
 // Blog page main column
 .SGBlogBar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
 .SGBlogBar-title { margin: 0; font-size: 18px; color: var(--text-color); flex: 1; }
-.SGBlogBar-write { margin-left: auto; }
+.SGBlogBar-write { margin-inline-start: auto; }
 .SGBlogTabs { display: flex; gap: 4px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--control-bg); }
 .SGBlogTab { flex: none; min-height: 40px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted-color); font-weight: 600; cursor: pointer;
   &.is-active { color: var(--text-color); border-bottom-color: var(--primary-color); } }
@@ -3735,10 +3741,10 @@ html:not(#x-hi) .SGBlogFooter a { color: var(--muted-color); }
   img { width: 100%; height: 100%; object-fit: cover; display: block; } }
 .SGArticleCard--noCover {
   .SGArticleCard-cover { aspect-ratio: auto; height: 6px; min-height: 0 !important; }
-  .SGArticleCard-pin { position: static; display: inline-block; margin: 12px 0 0 16px; background: var(--control-bg); color: var(--control-color); }
+  .SGArticleCard-pin { position: static; display: inline-block; margin-block: 12px 0; margin-inline: 16px 0; background: var(--control-bg); color: var(--control-color); }
   &.SGArticleCard--lead { grid-template-columns: minmax(0, 1fr); }
 }
-.SGArticleCard-pin { position: absolute; top: 10px; left: 10px; padding: 2px 9px; border-radius: 999px; background: var(--body-bg); color: var(--text-color); font-size: 12px; font-weight: 700; }
+.SGArticleCard-pin { position: absolute; top: 10px; inset-inline-start: 10px; padding: 2px 9px; border-radius: 999px; background: var(--body-bg); color: var(--text-color); font-size: 12px; font-weight: 700; }
 .SGArticleCard-body { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; flex: 1; min-width: 0; }
 .SGArticleCard-status { align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: var(--control-bg); color: var(--control-color); font-size: 12px; font-weight: 700; }
 .SGArticleCard-title { margin: 0; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
@@ -3793,7 +3799,7 @@ html:not(#x-hi) .SGArticlePage-crumbs a { color: var(--primary-color); text-deco
 .SGEditor-cover { position: relative; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .SGEditor-coverImage { position: relative; display: block; width: 100%; aspect-ratio: 16 / 7; padding: 0; border: 0; border-radius: @sg-radius; overflow: hidden; cursor: crosshair; background: var(--control-bg);
   img { width: 100%; height: 100%; object-fit: cover; display: block; } }
-.SGEditor-focus { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); pointer-events: none; }
+.SGEditor-focus { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; /* centred on the focal point, which JS places by physical x */ border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); pointer-events: none; }
 .SGEditor-coverPick { position: relative; overflow: hidden; input { position: absolute; inset: 0; opacity: 0; cursor: pointer; } }
 .SGEditor-coverHint { color: var(--muted-color); font-size: 12.5px; }
 .SGEditor-title { box-sizing: border-box; width: 100%; padding: 4px 0; border: 0; background: transparent; color: var(--text-color); font: inherit; font-size: 30px; font-weight: 800;
@@ -3807,10 +3813,15 @@ html:not(#x-hi) .SGArticlePage-crumbs a { color: var(--primary-color); text-deco
   .is-active { background: var(--primary-color); color: var(--body-bg); } }
 .SGEditor-help { margin: 0; color: var(--muted-color); font-size: 12.5px; }
 .SGEditor-slug { display: flex; align-items: center; border: 1px solid transparent; border-radius: 4px; background: var(--body-bg); overflow: hidden;
-  span { padding-left: 10px; color: var(--muted-color); font-size: 12.5px; white-space: nowrap; } input { min-width: 0; flex: 1; border: 0; background: transparent; color: var(--text-color); font: inherit; padding: 9px 10px 9px 2px; } }
+  span { padding-inline-start: 10px; color: var(--muted-color); font-size: 12.5px; white-space: nowrap; } input { min-width: 0; flex: 1; border: 0; background: transparent; color: var(--text-color); font: inherit; padding-block: 9px; padding-inline: 2px 10px; } }
 .SGEditor-check { display: flex; gap: 10px; align-items: center; font-weight: 600; }
 .SGEditor-seo { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--body-bg); padding-top: 12px; summary { font-weight: 700; cursor: pointer; } }
 .SGEditor-serp { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 6px; background: var(--body-bg); overflow-wrap: anywhere; }
 .SGEditor-serpUrl, .SGEditor-serpText { color: var(--muted-color); font-size: 12.5px; }
 .SGEditor-serpTitle { color: var(--primary-color); font-size: 16px; font-weight: 600; }
 .SGEditor-delete { align-self: flex-start; }
+
+// Back and next arrows follow the reading direction on right-to-left forums.
+:dir(rtl) :is(.SGThread, .SGEditor, .SGFeed-pagination, .SGMedia-pagination) :is(.fa-arrow-left, .fa-chevron-left, .fa-chevron-right) {
+  transform: scaleX(-1);
+}
