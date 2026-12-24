@@ -1,4 +1,5 @@
 import app from 'flarum/forum/app';
+import wrapSelection from './wrapSelection';
 
 /**
  * Lightweight markdown formatting toolbar for the plain-textarea composers
@@ -71,37 +72,21 @@ function actions() {
 }
 
 /**
- * Wraps (or line-prefixes) the textarea's current selection with the action's
- * markdown, writes the result back to the element, and restores a sensible
- * selection so the user can keep typing over the placeholder.
+ * Applies the action to the textarea's selection (see wrapSelection), writes
+ * the result back to the element, and selects the formatted text so the user
+ * can keep typing over it.
  */
 export function applyMarkdown(el, action, onChange) {
   if (!el) return;
   const value = el.value;
-  const start = el.selectionStart ?? value.length;
-  const end = el.selectionEnd ?? value.length;
-  const selected = value.slice(start, end) || action.ph;
+  const next = wrapSelection(value, el.selectionStart ?? value.length, el.selectionEnd ?? value.length, action);
 
-  let insert;
-  let selOffset;
-  if (action.line) {
-    // Prefix every selected line (so multi-line quotes/lists work).
-    const block = selected.replace(/^/gm, action.before);
-    insert = block;
-    selOffset = action.before.length;
-  } else {
-    insert = action.before + selected + action.after;
-    selOffset = action.before.length;
-  }
-
-  const next = value.slice(0, start) + insert + value.slice(end);
-  el.value = next;
-  onChange(next, el);
+  el.value = next.value;
+  onChange(next.value, el);
 
   requestAnimationFrame(() => {
     el.focus();
-    const s = start + selOffset;
-    el.setSelectionRange(s, s + selected.length);
+    el.setSelectionRange(next.start, next.end);
   });
 }
 
