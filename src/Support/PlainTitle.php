@@ -13,13 +13,22 @@ namespace ErnestDefoe\SocialGroups\Support;
  */
 final class PlainTitle
 {
-    private const HTML = '#</?(?:p|br|strong|b|em|i|u|s|del|ins|mark|span|div|a|code|pre|blockquote|h[1-6]|ul|ol|li|img|figure|hr)(?:\s[^<>]*)?/?>#i';
-    private const BBCODE = '#\[/?(?:b|i|u|s|url|img|code|quote|list|\*|color|size|center|spoiler|upl-[a-z-]+)(?:[= ][^\]]*)?\]#i';
-    private const MARKDOWN = '#\*\*|__|~~|`#';
+    // What separates lines: a space keeps the words on either side apart.
+    private const BLOCK = [
+        '#</?(?:p|br|div|blockquote|pre|h[1-6]|ul|ol|li|figure|hr|img)(?:\s[^<>]*)?/?>#i',
+        '#\[/?(?:quote|list|\*|center|code|upl-[a-z-]+)(?:[= ][^\]]*)?\]#i',
+    ];
+    // What sits inside a line: nothing, or "**good**?" would read "good ?".
+    private const INLINE = [
+        '#</?(?:strong|b|em|i|u|s|del|ins|mark|span|a|code)(?:\s[^<>]*)?>#i',
+        '#\[/?(?:b|i|u|s|url|img|color|size|spoiler)(?:[= ][^\]]*)?\]#i',
+        '#\*\*|__|~~|`#',
+    ];
 
     public static function of(string $title): string
     {
-        $text = preg_replace([self::HTML, self::BBCODE, self::MARKDOWN], ' ', $title) ?? $title;
+        $text = preg_replace(self::BLOCK, ' ', $title) ?? $title;
+        $text = preg_replace(self::INLINE, '', $text) ?? $text;
         if ($text !== $title) {
             $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         }
