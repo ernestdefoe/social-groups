@@ -106,7 +106,7 @@ export default class FeedComposer extends Component {
       m(
         'button.SGFeed-postBtn',
         { type: 'button', disabled, onclick: () => this.submit() },
-        this.busy ? m('i.fa-solid.fa-spinner.fa-spin') : t('reply_button')
+        this.busy ? m('i.fa-solid.fa-spinner.fa-spin') : t('post_button')
       ),
     ]);
   }

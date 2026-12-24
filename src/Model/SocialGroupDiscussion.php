@@ -2,6 +2,8 @@
 
 namespace ErnestDefoe\SocialGroups\Model;
 
+use ErnestDefoe\SocialGroups\Support\PlainTitle;
+
 use ErnestDefoe\SocialGroups\Support\PendingDiscussionPayload;
 use Flarum\Database\AbstractModel;
 use Flarum\User\User;
@@ -120,5 +122,11 @@ class SocialGroupDiscussion extends AbstractModel
     public function poll(): HasOne
     {
         return $this->hasOne(SgPoll::class, 'discussion_id');
+    }
+
+    /** A name taken from the first words reads without the markup older versions kept in it. */
+    public function getTitleAttribute(?string $value): ?string
+    {
+        return $value === null || $this->has_heading ? $value : PlainTitle::of($value);
     }
 }

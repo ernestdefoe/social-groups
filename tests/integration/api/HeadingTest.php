@@ -78,4 +78,26 @@ class HeadingTest extends TestCase
     {
         $this->assertSame('Saturday at noon', $this->post(['content' => '<p><strong>Saturday</strong> at noon</p>'])['title']);
     }
+
+    #[Test]
+    public function names_older_versions_took_with_their_markup_read_plain()
+    {
+        $this->app();
+        $now = \Carbon\Carbon::now();
+        foreach ([
+            [40, '<p>Scribe <strong>check</strong> &amp; more</p>', false],
+            [41, 'Run **short steps** and [b]lean[/b]', false],
+            [42, 'x <y and z', false],
+            [43, 'Our **own** heading', true],
+        ] as [$id, $title, $heading]) {
+            $this->database()->table('social_group_discussions')->insert(['id' => $id, 'group_id' => 1, 'user_id' => 2, 'title' => $title, 'has_heading' => $heading, 'comment_count' => 1, 'last_posted_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
+        }
+
+        $title = fn (int $id) => $this->json('GET', "/api/social-group-discussions/$id", 2)[1]['data']['attributes']['title'];
+
+        $this->assertSame('Scribe check & more', $title(40));
+        $this->assertSame('Run short steps and lean', $title(41));
+        $this->assertSame('x <y and z', $title(42), 'plain text is left alone');
+        $this->assertSame('Our **own** heading', $title(43), 'a written heading is shown as written');
+    }
 }

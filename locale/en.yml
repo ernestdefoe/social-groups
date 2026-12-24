@@ -235,6 +235,7 @@ ernestdefoe-social-groups:
       locked: Locked
       reply_placeholder: Write a reply…
       reply_button: Reply
+      post_button: Post
       join_to_reply: Join this group to reply.
       post_reply: Post reply
       more_options: More options
