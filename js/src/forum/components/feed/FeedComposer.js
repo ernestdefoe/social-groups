@@ -2,18 +2,19 @@ import app from 'flarum/forum/app';
 import Component from 'flarum/common/Component';
 import Avatar from '../common/Avatar';
 import { PollComposer } from './PollComposer';
-import { MarkdownToolbar } from '../../utils/markdownToolbar';
-import { pastedImages, handleFiles, removeUpload, revokeAll, viewUploadChips } from '../../utils/uploads';
+import GroupTextEditor from '../common/GroupTextEditor';
+import { isBlank } from '../../utils/editorText';
 import { scheduleLinkPreview, clearLinkPreview, viewComposerLinkPreview } from '../../utils/linkPreview';
 import { errorText } from '../../utils/errors';
 
 const t = (key) => app.translator.trans(`ernestdefoe-social-groups.forum.discussions.${key}`);
 
 /**
- * Starting a thread at the top of the feed: words, images, a link card and an
- * optional poll. The new thread goes to `onPosted`.
+ * Starting a thread at the top of the feed: Flarum's own editor (pictures and
+ * files through FoF Upload), a heading, a link card and an optional poll. It
+ * opens on the first click; the new thread goes to `onPosted`.
  *
- *   m(FeedComposer, { groupId, mentions, onPosted })
+ *   m(FeedComposer, { groupId, onPosted })
  */
 export default class FeedComposer extends Component {
   oninit(vnode) {
@@ -22,19 +23,19 @@ export default class FeedComposer extends Component {
   }
 
   onremove() {
-    revokeAll(this.uploads);
     clearTimeout(this._previewTimer);
   }
 
   reset() {
-    revokeAll(this.uploads || []);
     this.text = '';
     this.heading = '';
-    this.focused = false;
+    this.open = false;
     this.busy = false;
     this.error = null;
-    this.uploads = [];
     this.poll = null;
+    // Core's editor reads its value once: a fresh one for the next post.
+    this.composer = { editor: null };
+    this.editorKey = (this.editorKey || 0) + 1;
     clearLinkPreview(this);
   }
 
@@ -44,75 +45,53 @@ export default class FeedComposer extends Component {
   }
 
   view() {
-    const expanded = this.focused || this.text.trim().length > 0 || this.heading.trim().length > 0;
-
     return m('.SGFeed-composer', [
       m('.SGFeed-composerAvatar', Avatar(app.session.user, 'SGFeed-composerInitial')),
       m('.SGFeed-composerRight', [
         this.error ? m('.Alert.Alert--error', { style: 'margin-bottom:8px' }, this.error) : null,
-        expanded
-          ? m('input.SGFeed-composerHeading', {
-              type: 'text',
-              maxlength: 255,
-              placeholder: t('heading_placeholder'),
-              'aria-label': t('heading_placeholder'),
-              value: this.heading,
-              disabled: this.busy,
-              oninput: (e) => (this.heading = e.target.value),
-            })
-          : null,
-        m('.SGMd-field', [
-          expanded ? MarkdownToolbar({ onChange: (next) => this.setText(next), disabled: this.busy }) : null,
-          m('textarea.SGFeed-composerTextarea', {
-            placeholder: t('feed_placeholder'),
-            value: this.text,
-            rows: expanded ? 3 : 1,
-            disabled: this.busy,
-            onfocus: () => (this.focused = true),
-            oninput: (e) => {
-              this.setText(e.target.value);
-              this.attrs.mentions.onInput(this, e);
-              e.target.style.height = 'auto';
-              e.target.style.height = Math.min(e.target.scrollHeight, Math.round(window.innerHeight * 0.4)) + 'px';
-            },
-            onkeydown: (e) => {
-              if (e.key === 'Escape' && this.attrs.mentions.close()) e.stopPropagation();
-            },
-            onpaste: (e) => {
-              const images = pastedImages(e);
-              if (images.length) {
-                e.preventDefault();
-                handleFiles(this, images, 'uploads', 'text');
-              }
-            },
-          }),
-        ]),
-        viewUploadChips(this.uploads, (id) => removeUpload(this, id, 'uploads', 'text')),
-        viewComposerLinkPreview(this),
+        this.open
+          ? [
+              m('input.SGFeed-composerHeading', {
+                key: 'heading',
+                type: 'text',
+                maxlength: 255,
+                placeholder: t('heading_placeholder'),
+                'aria-label': t('heading_placeholder'),
+                value: this.heading,
+                disabled: this.busy,
+                oninput: (e) => (this.heading = e.target.value),
+              }),
+              m(GroupTextEditor, {
+                key: this.editorKey,
+                composer: this.composer,
+                groupId: this.attrs.groupId,
+                value: this.text,
+                placeholder: t('feed_placeholder'),
+                disabled: this.busy,
+                onchange: (value) => this.setText(value),
+                onsubmit: () => {
+                  if (!this.disabled()) this.submit();
+                },
+                onTextEditorBuilt: () => this.composer.editor?.focus(),
+              }),
+            ]
+          : m('button.SGFeed-composerPrompt', { type: 'button', onclick: () => (this.open = true) }, t('feed_placeholder')),
+        this.open ? viewComposerLinkPreview(this) : null,
         this.poll ? PollComposer({ poll: this.poll, onChange: () => m.redraw() }) : null,
-        this.attrs.mentions.viewDropdown(this),
-        expanded ? this.actions() : null,
+        this.open ? this.actions() : null,
       ]),
     ]);
   }
 
+  /** Nothing to post yet, a picture still uploading, or text Scribe has to open. */
+  disabled() {
+    return this.busy || this.composer.uploading?.() || this.composer.locked || (isBlank(this.text) && !this.poll);
+  }
+
   actions() {
-    const disabled = this.busy || this.uploads.some((u) => u.uploading) || (!this.text.trim() && !this.uploads.length && !this.poll);
+    const disabled = this.disabled();
 
     return m('.SGFeed-composerActions', [
-      m('label.SGFeed-composerAttach', { title: t('upload_image') }, [
-        m('input[type=file]', {
-          accept: 'image/*',
-          multiple: true,
-          style: 'display:none',
-          disabled: this.busy,
-          onchange: (e) => {
-            if (e.target.files.length) handleFiles(this, Array.from(e.target.files), 'uploads', 'text');
-            e.target.value = '';
-          },
-        }),
-        m('i.fa-solid.fa-paperclip'),
-      ]),
       m(
         'button.SGFeed-pollToggle',
         {

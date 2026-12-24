@@ -1,31 +1,37 @@
 import app from 'flarum/forum/app';
 import Component from 'flarum/common/Component';
 import Avatar from '../common/Avatar';
-import { MarkdownToolbar } from '../../utils/markdownToolbar';
-import { pastedImages, handleFiles, removeUpload, revokeAll, viewUploadChips } from '../../utils/uploads';
+import GroupTextEditor from '../common/GroupTextEditor';
+import { isBlank } from '../../utils/editorText';
 import { scheduleLinkPreview, clearLinkPreview, viewComposerLinkPreview } from '../../utils/linkPreview';
 import { errorText } from '../../utils/errors';
 
 const t = (key) => app.translator.trans(`ernestdefoe-social-groups.forum.discussions.${key}`);
 
 /**
- * The reply box at the foot of a thread: words, files and a link card.
+ * The reply box at the foot of a thread: Flarum's own editor (pictures and
+ * files through FoF Upload) and a link card.
  *
- *   m(ThreadReplyBox, { send: (attributes) => Promise, onTyping })
+ *   m(ThreadReplyBox, { groupId, send: (attributes) => Promise, onTyping })
  */
 export default class ThreadReplyBox extends Component {
   oninit(vnode) {
     super.oninit(vnode);
-    this.text = '';
-    this.uploads = [];
     this.busy = false;
     this.error = null;
-    clearLinkPreview(this);
+    this.clear();
   }
 
   onremove() {
-    revokeAll(this.uploads);
     clearTimeout(this._previewTimer);
+  }
+
+  /** Core's editor reads its value once: a fresh one after each reply. */
+  clear() {
+    this.text = '';
+    this.composer = { editor: null };
+    this.editorKey = (this.editorKey || 0) + 1;
+    clearLinkPreview(this);
   }
 
   setText(value) {
@@ -34,56 +40,36 @@ export default class ThreadReplyBox extends Component {
   }
 
   view() {
-    const uploading = this.uploads.some((u) => u.uploading);
+    const disabled = this.busy || this.composer.uploading?.() || this.composer.locked || isBlank(this.text);
 
     return m('.SGThread-replyBox', [
       m('.SGThread-replyBoxAvatar', Avatar(app.session.user, 'SGThread-replyBoxInitial')),
       m('.SGThread-replyBoxRight', [
         this.error ? m('.Alert.Alert--error', this.error) : null,
-        m('.SGMd-field', [
-          MarkdownToolbar({ onChange: (next) => this.setText(next), disabled: this.busy }),
-          m('textarea.SGThread-replyTextarea', {
-            placeholder: t('reply_placeholder'),
+        // Keyed on its own: core's editor is rebuilt empty after each reply.
+        [
+          m(GroupTextEditor, {
+            key: this.editorKey,
+            composer: this.composer,
+            groupId: this.attrs.groupId,
             value: this.text,
-            rows: 1,
+            placeholder: t('reply_placeholder'),
             disabled: this.busy,
-            oninput: (e) => {
-              this.setText(e.target.value);
-              e.target.style.height = 'auto';
-              e.target.style.height = e.target.scrollHeight + 'px';
-              if (this.text.trim()) this.attrs.onTyping(true);
+            onchange: (value) => {
+              this.setText(value);
+              if (!isBlank(value)) this.attrs.onTyping(true);
+            },
+            onsubmit: () => {
+              if (!disabled) this.submit();
             },
             onblur: () => this.attrs.onTyping(false),
-            onpaste: (e) => {
-              const images = pastedImages(e);
-              if (images.length) {
-                e.preventDefault();
-                handleFiles(this, images, 'uploads', 'text');
-              }
-            },
           }),
-        ]),
-        viewUploadChips(this.uploads, (id) => removeUpload(this, id, 'uploads', 'text')),
+        ],
         viewComposerLinkPreview(this),
         m('.SGThread-replyFooter', [
-          m('.SGThread-replyFooterLeft', [
-            m('label.SGThread-uploadBtn', { title: t('upload_image'), className: this.busy ? 'disabled' : '' }, [
-              m('input[type=file]', {
-                accept: 'image/*,video/*,.pdf,.doc,.docx,.zip',
-                multiple: true,
-                style: 'display:none',
-                disabled: this.busy,
-                onchange: (e) => {
-                  if (e.target.files.length) handleFiles(this, Array.from(e.target.files), 'uploads', 'text');
-                  e.target.value = '';
-                },
-              }),
-              m('i.fa-solid.fa-paperclip'),
-            ]),
-          ]),
           m(
             'button.SGThread-postBtn',
-            { type: 'button', disabled: this.busy || uploading || !this.text.trim(), onclick: () => this.submit() },
+            { type: 'button', disabled, onclick: () => this.submit() },
             this.busy ? m('i.fa-solid.fa-spinner.fa-spin') : t('reply_button')
           ),
         ]),
@@ -97,12 +83,7 @@ export default class ThreadReplyBox extends Component {
 
     this.attrs
       .send({ content: this.text.trim(), linkPreview: this.linkPreview || null })
-      .then(() => {
-        revokeAll(this.uploads);
-        this.uploads = [];
-        this.text = '';
-        clearLinkPreview(this);
-      })
+      .then(() => this.clear())
       .catch((err) => (this.error = errorText(err, app.translator.trans('ernestdefoe-social-groups.forum.groups.generic_error'))))
       .finally(() => {
         this.busy = false;

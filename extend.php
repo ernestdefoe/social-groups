@@ -13,7 +13,6 @@ use ErnestDefoe\SocialGroups\Api\Controller\HomeFeedController;
 use ErnestDefoe\SocialGroups\Api\Controller\ListGroupMediaController;
 use ErnestDefoe\SocialGroups\Api\Controller\Post\TypingStatusController;
 use ErnestDefoe\SocialGroups\Api\Controller\StoreGroupMediaPostController;
-use ErnestDefoe\SocialGroups\Api\ForumMarkupFields;
 use ErnestDefoe\SocialGroups\Api\Resource\SocialGroupArticleResource;
 use ErnestDefoe\SocialGroups\Api\Resource\SocialGroupDiscussionResource;
 use ErnestDefoe\SocialGroups\Api\Resource\SocialGroupJoinRequestResource;
@@ -41,7 +40,6 @@ use ErnestDefoe\SocialGroups\Seo\ErnestdefoeSeoGroupPage;
 use ErnestDefoe\SocialGroups\Seo\FofSeoGroupPage;
 use ErnestDefoe\SocialGroups\Seo\GroupPageContent;
 use ErnestDefoe\SocialGroups\SocialGroupsServiceProvider;
-use Flarum\Api\Resource\ForumResource;
 use Flarum\Api\Resource\UserResource;
 use Flarum\Discussion\Search\DiscussionSearcher;
 use Flarum\Extend;
@@ -104,9 +102,6 @@ return [
 
     (new Extend\Event())
         ->listen(SocialGroupPostWasCreated::class, BroadcastGroupPost::class),
-
-    (new Extend\ApiResource(ForumResource::class))
-        ->fields(ForumMarkupFields::class),
 
     (new Extend\ApiResource(UserResource::class))
         ->fields(UserResourceFields::class),

@@ -11,6 +11,7 @@ use ErnestDefoe\SocialGroups\Service\Poll\Polls;
 use ErnestDefoe\SocialGroups\Support\LinkPreviewSanitizer;
 use ErnestDefoe\SocialGroups\Support\PendingDiscussionPayload;
 use Flarum\Formatter\Formatter;
+use s9e\TextFormatter\Utils;
 use Flarum\User\Exception\PermissionDeniedException;
 use Flarum\User\User;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -67,7 +68,8 @@ class DiscussionCreator
         $discussion->has_heading = $discussion->title !== '';
 
         if ($discussion->title === '') {
-            $source = $content !== '' ? (string) preg_replace('/\s+/', ' ', $content) : $poll['question'];
+            $source = $content !== '' ? $this->plainText($content) : '';
+            $source = $source !== '' ? $source : (string) ($poll['question'] ?? '');
             $discussion->title = mb_strlen($source) > 80 ? mb_substr($source, 0, 80).'…' : $source;
         }
         if (mb_strlen($discussion->title) > 255) {
@@ -109,5 +111,17 @@ class DiscussionCreator
     private function trans(string $error): string
     {
         return $this->translator->trans('ernestdefoe-social-groups.lib.errors.'.$error);
+    }
+
+    /**
+     * The words of a post, without its markup: a thread without a heading is
+     * named after them. The source can be Markdown, BBCode or (with Scribe)
+     * HTML, so it goes through the forum's own formatter first.
+     */
+    private function plainText(string $content): string
+    {
+        $text = Utils::removeFormatting($this->formatter->parse($content));
+
+        return trim((string) preg_replace('/\s+/u', ' ', $text));
     }
 }

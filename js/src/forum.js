@@ -10,10 +10,14 @@ import textContrastClass from 'flarum/common/helpers/textContrastClass';
 import UserGroupBadges from './forum/components/UserGroupBadges';
 import GroupsSearchSource from './forum/search/GroupsSearchSource';
 import extend from './forum/extend';
+import { installMentionScope } from './forum/utils/mentionScope';
 
 app.initializers.add(
   'ernestdefoe-social-groups',
   (app) => {
+    // A private group's editors offer its members only in the @-list.
+    installMentionScope();
+
     // flarum/realtime integration is per-discussion now: GroupDiscussionThread
     // subscribes to its group's `private-sg-group.{groupId}` channel on mount
     // so the WebSocket layer enforces the same membership gate the HTTP layer

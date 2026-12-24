@@ -1,13 +1,13 @@
 import app from 'flarum/forum/app';
 import Component from 'flarum/common/Component';
-import { MarkdownToolbar } from '../../utils/markdownToolbar';
-import { pastedImages, handleFiles, removeUpload, revokeAll, viewUploadChips } from '../../utils/uploads';
+import GroupTextEditor from './GroupTextEditor';
+import { isBlank } from '../../utils/editorText';
 import { errorText } from '../../utils/errors';
 
 const t = (key) => app.translator.trans(`ernestdefoe-social-groups.forum.discussions.${key}`);
 
 /**
- * Editing a post in place: the text, any images pasted into it, and the save.
+ * Editing a post in place, in Flarum's own editor. Escape cancels.
  *
  *   m(EditForm, { prefix: 'SGThread', post, onDone })
  */
@@ -15,53 +15,49 @@ export default class EditForm extends Component {
   oninit(vnode) {
     super.oninit(vnode);
     this.text = this.attrs.post.attribute('content') || '';
-    this.uploads = [];
+    this.composer = { editor: null };
     this.busy = false;
     this.error = null;
   }
 
-  onremove() {
-    revokeAll(this.uploads);
-  }
-
   view() {
-    const { prefix } = this.attrs;
-    const uploading = this.uploads.some((u) => u.uploading);
+    const { prefix, post } = this.attrs;
+    const disabled = this.busy || this.composer.uploading?.() || this.composer.locked || isBlank(this.text);
 
-    return m(`.${prefix}-postEdit`, [
-      this.error ? m('.Alert.Alert--error', { style: 'margin-bottom:8px;font-size:.85em' }, this.error) : null,
-      m('.SGMd-field', [
-        MarkdownToolbar({ onChange: (next) => (this.text = next), disabled: this.busy }),
-        m(`textarea.FormControl.${prefix}-editTextarea`, {
+    return m(
+      `.${prefix}-postEdit`,
+      {
+        onkeydown: (e) => {
+          // A dropdown (mentions, emoji) closes first; only then the form.
+          if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('.MentionsDropdown:not(.hidden), .EmojiDropdown:not(.hidden)')) {
+            e.preventDefault();
+            this.attrs.onDone();
+          }
+        },
+      },
+      [
+        this.error ? m('.Alert.Alert--error', { style: 'margin-bottom:8px;font-size:.85em' }, this.error) : null,
+        m(GroupTextEditor, {
+          composer: this.composer,
+          groupId: post.attribute('groupId'),
           value: this.text,
-          rows: 4,
           disabled: this.busy,
-          oninput: (e) => (this.text = e.target.value),
-          onpaste: (e) => {
-            const images = pastedImages(e);
-            if (images.length) {
-              e.preventDefault();
-              handleFiles(this, images, 'uploads', 'text');
-            }
+          onchange: (value) => (this.text = value),
+          onsubmit: () => {
+            if (!disabled) this.save();
           },
-          onkeydown: (e) => {
-            if (e.key === 'Escape') {
-              e.preventDefault();
-              this.attrs.onDone();
-            }
-          },
+          onTextEditorBuilt: () => this.composer.editor?.focus(),
         }),
-      ]),
-      viewUploadChips(this.uploads, (id) => removeUpload(this, id, 'uploads', 'text')),
-      m(`.${prefix}-editActions`, [
-        m(
-          'button.Button.Button--primary.Button--sm',
-          { type: 'button', disabled: this.busy || uploading || !this.text.trim(), onclick: () => this.save() },
-          this.busy ? m('i.fa-solid.fa-spinner.fa-spin') : t('save_edit')
-        ),
-        m('button.Button.Button--sm', { type: 'button', disabled: this.busy, onclick: () => this.attrs.onDone() }, t('cancel_edit')),
-      ]),
-    ]);
+        m(`.${prefix}-editActions`, [
+          m(
+            'button.Button.Button--primary.Button--sm',
+            { type: 'button', disabled, onclick: () => this.save() },
+            this.busy ? m('i.fa-solid.fa-spinner.fa-spin') : t('save_edit')
+          ),
+          m('button.Button.Button--sm', { type: 'button', disabled: this.busy, onclick: () => this.attrs.onDone() }, t('cancel_edit')),
+        ]),
+      ]
+    );
   }
 
   save() {

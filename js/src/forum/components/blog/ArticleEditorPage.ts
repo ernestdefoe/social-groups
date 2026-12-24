@@ -5,8 +5,7 @@ import Button from 'flarum/common/components/Button';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import extractText from 'flarum/common/utils/extractText';
 import type Mithril from 'mithril';
-import { MarkdownToolbar } from '../../utils/markdownToolbar';
-import { handleFiles, pastedImages, removeUpload, revokeAll, viewUploadChips } from '../../utils/uploads';
+import GroupTextEditor from '../common/GroupTextEditor';
 import { apiUpload } from '../../utils/http';
 import { errorText } from '../../utils/errors';
 import type SocialGroupArticle from '../../models/SocialGroupArticle';
@@ -42,7 +41,10 @@ export default class ArticleEditorPage extends Page {
   coverUrl: string | null = null;
   coverFocus = '50,50';
   pendingCover: File | null = null;
-  uploads: any[] = [];
+  composer: any = { editor: null };
+  /** Core's editor reads its value once, so it is built after each load. */
+  bodyKey = 0;
+  bodyReady = false;
   loadedFor = '';
 
   oninit(vnode: Mithril.Vnode) {
@@ -55,7 +57,6 @@ export default class ArticleEditorPage extends Page {
   onremove(vnode: Mithril.VnodeDOM) {
     super.onremove(vnode);
     window.clearInterval(this.timer);
-    revokeAll(this.uploads);
   }
 
   onupdate() {
@@ -65,6 +66,7 @@ export default class ArticleEditorPage extends Page {
   load() {
     this.loadedFor = `${this.attrs.slug}/${this.attrs.article}`;
     this.failed = null;
+    this.bodyReady = false;
 
     app.store
       .find<any>('social-groups', this.attrs.slug, {}, { errorHandler: () => {} })
@@ -81,6 +83,9 @@ export default class ArticleEditorPage extends Page {
       })
       .then((article: SocialGroupArticle | null) => {
         if (article) this.fill(article);
+        this.composer = { editor: null };
+        this.bodyKey++;
+        this.bodyReady = true;
         app.setTitle(extractText(tb(article ? 'edit_title' : 'write')));
         if (article && !article.attribute('canEdit')) this.failed = extractText(tb('cannot_edit'));
       })
@@ -126,11 +131,17 @@ export default class ArticleEditorPage extends Page {
 
   /** Drafts only, and only once there is a title: an untitled draft is never sent. */
   autosave() {
-    if (!this.dirty || this.saving || this.mode !== 'draft' || !this.title.trim() || this.uploads.some((u) => u.uploading)) return;
+    if (!this.dirty || this.saving || this.mode !== 'draft' || !this.title.trim() || this.busyBody()) return;
     this.save(true);
   }
 
+  /** A picture still uploading, or text only Scribe can open without losing its formatting. */
+  busyBody(): boolean {
+    return !!(this.composer.uploading?.() || this.composer.locked);
+  }
+
   save(quiet = false) {
+    if (this.composer.locked) return;
     if (!this.title.trim()) {
       app.alerts.show({ type: 'error' }, tb('title_required'));
       return;
@@ -275,23 +286,18 @@ export default class ArticleEditorPage extends Page {
             m('span', tb('summary_label')),
             m('textarea.FormControl', { rows: 2, maxlength: 300, value: this.summary, oninput: (e: any) => this.change('summary', e.target.value) }),
           ]),
-          m('.SGMd-field.SGEditor-body', [
-            MarkdownToolbar({ onChange: (next: string) => this.change('content', next), disabled: this.saving }),
-            m('textarea.FormControl', {
-              'aria-label': extractText(tb('body_label')),
-              rows: 18,
-              value: this.content,
-              oninput: (e: any) => this.change('content', e.target.value),
-              onpaste: (e: ClipboardEvent) => {
-                const images = pastedImages(e);
-                if (images.length && 'fof-upload' in flarum.extensions) {
-                  e.preventDefault();
-                  handleFiles(this, images, 'uploads', 'content');
-                  this.dirty = true;
-                }
-              },
-            }),
-            viewUploadChips(this.uploads, (id: string) => removeUpload(this, id, 'uploads', 'content')),
+          m('.SGEditor-body', [
+            !this.bodyReady
+              ? m(LoadingIndicator, { display: 'block' })
+              : m(GroupTextEditor, {
+                  key: this.bodyKey,
+                  composer: this.composer,
+                  groupId: this.group?.id(),
+                  value: this.content,
+                  placeholder: extractText(tb('body_label')),
+                  onchange: (next: string) => this.change('content', next),
+                  onsubmit: () => this.save(),
+                }),
           ]),
         ]),
         this.panel(),

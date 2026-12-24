@@ -70,7 +70,14 @@ export default class GroupsSearchSource implements GlobalSearchSource {
       threads.forEach((thread) => {
         // Without a written title, the title already is the post's first words.
         const first = (thread as any).firstPost() as Model | false | undefined;
-        const excerpt = thread.attribute<boolean>('hasHeading') && first ? first.attribute<string>('content') : null;
+        // The post's source: with Scribe that is HTML, so its tags go before it's shown as text.
+        const source = thread.attribute<boolean>('hasHeading') && first ? first.attribute<string>('content') : null;
+        const excerpt = source
+          ? source
+              .replace(/<[^>]*>/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim()
+          : null;
 
         items.push(
           m('li.SGSearchResult', { 'data-index': 'social-group-discussions' + thread.id(), 'data-id': 't' + thread.id() }, [

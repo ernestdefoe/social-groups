@@ -226,7 +226,11 @@ export default class GroupDiscussionThread extends Page {
     if (!app.session.user || thread.attribute('isLocked')) return null;
 
     return thread.attribute('canReply')
-      ? m(ThreadReplyBox, { send: (attributes) => this.reply(attributes), onTyping: (isTyping) => this.sendTyping(isTyping) })
+      ? m(ThreadReplyBox, {
+          groupId: thread.attribute('groupId'),
+          send: (attributes) => this.reply(attributes),
+          onTyping: (isTyping) => this.sendTyping(isTyping),
+        })
       : m('.SGThread-joinToReply', [m('i.fa-solid.fa-user-plus'), ' ', say(!!thread.attribute('articleSlug'), 'discussions', 'join_to_reply')]);
   }
 }

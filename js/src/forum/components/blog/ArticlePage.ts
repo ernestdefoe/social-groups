@@ -161,7 +161,11 @@ export default class ArticlePage extends (GroupDiscussionThread as any) {
       ),
       TypingBar([...this.typers.values()]),
       enabled && app.session.user && thread.attribute('canReply')
-        ? m(ThreadReplyBox, { send: (attributes: any) => this.reply(attributes), onTyping: (isTyping: boolean) => this.sendTyping(isTyping) })
+        ? m(ThreadReplyBox, {
+            groupId: this.article?.attribute('groupId'),
+            send: (attributes: any) => this.reply(attributes),
+            onTyping: (isTyping: boolean) => this.sendTyping(isTyping),
+          })
         : null,
     ]);
   }
