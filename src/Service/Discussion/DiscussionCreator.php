@@ -11,9 +11,9 @@ use ErnestDefoe\SocialGroups\Service\Poll\Polls;
 use ErnestDefoe\SocialGroups\Support\LinkPreviewSanitizer;
 use ErnestDefoe\SocialGroups\Support\PendingDiscussionPayload;
 use Flarum\Formatter\Formatter;
-use s9e\TextFormatter\Utils;
 use Flarum\User\Exception\PermissionDeniedException;
 use Flarum\User\User;
+use s9e\TextFormatter\Utils;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Tobyz\JsonApiServer\Exception\BadRequestException;
 
