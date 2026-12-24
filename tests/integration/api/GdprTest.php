@@ -197,7 +197,16 @@ class GdprTest extends TestCase
     {
         $this->setting('flarum-gdpr.allow-deletion', '1');
         $this->app();
-        $this->database()->table('gdpr_erasure')->insert(['id' => 1, 'user_id' => $user, 'verification_token' => 'x', 'status' => 'user_confirmed', 'created_at' => Carbon::now(), 'user_confirmed_at' => Carbon::now(), 'processed_by' => 1, 'processed_at' => Carbon::now(), 'processed_mode' => $mode]);
+        // The request as flarum/gdpr leaves it when it dispatches the job:
+        // processed_at stays empty until the job is done. 2.1 also claims it
+        // first (status processing, processing_started_at), and its job skips
+        // a request that isn't claimed or already has processed_at.
+        $row = ['id' => 1, 'user_id' => $user, 'verification_token' => 'x', 'status' => 'user_confirmed', 'created_at' => Carbon::now(), 'user_confirmed_at' => Carbon::now(), 'processed_by' => 1, 'processed_mode' => $mode];
+        if ($this->database()->getSchemaBuilder()->hasColumn('gdpr_erasure', 'processing_started_at')) {
+            $row['status'] = 'processing';
+            $row['processing_started_at'] = Carbon::now();
+        }
+        $this->database()->table('gdpr_erasure')->insert($row);
         $job = new ErasureJob(ErasureRequest::query()->findOrFail(1));
         $this->app()->getContainer()->call([$job, 'handle']);
     }
