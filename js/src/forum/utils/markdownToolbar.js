@@ -76,10 +76,13 @@ function actions() {
  * the result back to the element, and selects the formatted text so the user
  * can keep typing over it.
  */
+const lastPress = new WeakMap();
+
 export function applyMarkdown(el, action, onChange) {
   if (!el) return;
   const value = el.value;
-  const next = wrapSelection(value, el.selectionStart ?? value.length, el.selectionEnd ?? value.length, action);
+  const next = wrapSelection(value, el.selectionStart ?? value.length, el.selectionEnd ?? value.length, action, lastPress.get(el));
+  lastPress.set(el, next.last);
 
   el.value = next.value;
   onChange(next.value, el);
