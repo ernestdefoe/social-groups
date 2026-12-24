@@ -2,9 +2,8 @@
 
 namespace ErnestDefoe\SocialGroups\Model;
 
-use ErnestDefoe\SocialGroups\Support\PlainTitle;
-
 use ErnestDefoe\SocialGroups\Support\PendingDiscussionPayload;
+use ErnestDefoe\SocialGroups\Support\PlainTitle;
 use Flarum\Database\AbstractModel;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
